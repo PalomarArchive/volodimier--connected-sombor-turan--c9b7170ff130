@@ -1,0 +1,14 @@
+.lake/
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.ir.sig
+*.ndjson
+__pycache__/
+
+# Temporary LaTeX files
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz

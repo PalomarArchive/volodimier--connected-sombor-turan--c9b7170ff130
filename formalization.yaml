@@ -1,0 +1,200 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: A sharp Turán bound for connected Sombor sums
+  description: >-
+    Let n ≥ 3 and 2 ≤ k,r ≤ n. In a simple graph G on n vertices with no
+    clique of size r+1, sum the Euclidean norms of the full-graph degrees
+    over unordered k-vertex sets inducing a connected graph. Call this F_k(G).
+    The graph G itself may be disconnected. The balanced complete r-partite
+    graph B = T_r(n) is admissible and uniquely maximizes F_k up to isomorphism.
+    With t = e(B) − e(G), the loss F_k(B) − F_k(G) is at least
+    √k binom(n,k) t / (2(n−1)). The coefficient 1/2 is best uniformly in n,r,k.
+    If ε ≥ 0 and F_k(G) ≥ (1−ε) F_k(B), then t ≤ 2ε(n−1)². Deleting at most
+    t edges gives an r-colourable spanning subgraph. At most 3t + n√(2t/r)
+    edge edits give a copy of B, hence at most (6ε + 2√(ε/r)) n² edits suffice.
+    For arbitrarily small positive ε, examples with k = r = 2 require at least
+    √ε n² / 4 edits to every balanced copy.
+  authors: [volodimier]
+  responsible_maintainers: [volodimier]
+  license: MIT
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C35, 05C07, 05C09]
+
+sources:
+  - title: A sharp Turán bound for connected Sombor sums
+    authors: [volodimier]
+    type: original-proof
+    relationship: other
+    location: paper/main.pdf, pp. 1–5
+    note: >-
+      The argument for connected induced sets of arbitrary size was developed
+      in this project with AI. This note presents the all-k score theorem
+      and its proof together with the Lean formalization. It extends the
+      earlier triplet theorem and adapts the partition arguments credited below.
+      No priority claim is made for the invariant, its special cases or the theorem.
+  - title: A quantitative Turán theorem for the triplet Sombor index
+    authors: [volodimier]
+    id: https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000225&version=1
+    type: other
+    relationship: background
+    location: Version 1, TripletTuran.gap_bound and TripletTuran.maximum
+    note: >-
+      For k = 3 and a competitor not isomorphic to B, the guarantee here is
+      4t times the earlier lower bound. The supplementary statements check the
+      formula and coefficient against the earlier definition.
+  - title: Triplet Sombor Index of Graphs
+    authors: [Mina Abdulkareem Sultan, Farzad Shaveisi, Behrouz Edalatzadeh]
+    id: https://doi.org/10.46793/match.97-3.18026
+    type: paper
+    relationship: background
+    location: Definition 1
+    note: The k = 3 definition counts a triangle once.
+  - title: "On the Triplet Sombor Index: Corrections and Extremal Results"
+    authors: [Xiaoye Ding, Xuewu Zuo, Akbar Jahanbani]
+    id: https://doi.org/10.46793/match.98-1.46726
+    type: paper
+    relationship: background
+    location: Section 5, Conjecture 2
+    note: The connected triangle-free problem on n ≥ 4 is a special case with r = 2 and k = 3.
+  - title: Turán Pál gráf tételéről
+    authors: [Pál Erdős]
+    id: https://www.renyi.hu/~p_erdos/1971-27.pdf
+    type: paper
+    relationship: background
+    location: Degree domination by complete multipartite graphs
+  - title: "A proof of the stability of extremal graphs, Simonovits' stability from Szemerédi's regularity"
+    authors: [Zoltán Füredi]
+    id: https://doi.org/10.1016/j.jctb.2015.05.001
+    type: paper
+    relationship: background
+    location: Theorem 1 and its proof
+    note: >-
+      The partition argument bounds the cost of deleting internal edges.
+      We then rebalance on the same vertex set to bound edits to a Turán copy.
+  - title: Extremal Sombor Index of Graphs with Cut Edges and Clique Number
+    authors: [Mihrigul Wali, Raxida Guji]
+    id: https://doi.org/10.3390/axioms13010066
+    type: paper
+    relationship: background
+    location: Theorem 3, ordinary Sombor index at fixed clique number
+  - title: On extremal values of some degree-based topological indices with a forbidden or a prescribed subgraph
+    authors: [Dániel Gerbner]
+    id: https://doi.org/10.1016/j.dam.2024.10.008
+    type: paper
+    relationship: background
+    location: Theorem 1.5 and Lemma 1.6 for monotone sums over edges in triangle-free graphs
+  - title: A Turán Type Problem Concerning the Powers of the Degrees of a Graph
+    authors: [Yair Caro, Raphael Yuster]
+    id: https://doi.org/10.37236/1525
+    type: paper
+    relationship: background
+    location: Page 4, the computation for squared degrees
+    note: For k = n on a connected graph the square of the score equals the sum of squared degrees.
+  - title: Exact stability for Turán's theorem
+    authors: [Dániel Korándi, Alexander Roberts, Alex Scott]
+    id: https://doi.org/10.19086/aic.31079
+    type: paper
+    relationship: background
+    location: Introduction and classical deletion stability
+    note: The effect of unequal part sizes on the edit distance is already known for edge deficits.
+
+related_formalizations:
+  - id: https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b
+    relationship: builds-on
+    note: >-
+      MIT-licensed starting point for the degree comparison, balanced partitions,
+      admissibility and verification tools. This project compiles without importing it.
+  - id: https://github.com/volodimier/triplet-sombor-proof
+    relationship: builds-on
+    note: Earlier Lean work on the three triplet conjectures in this project series.
+  - id: https://github.com/meanpickle/triplet-sombor-conjecture-lean4/tree/v1.0.1
+    relationship: independent
+    note: Pengcheng Zhou proves the triangle-free triplet maximum including disconnected graphs and n = 3.
+  - id: https://github.com/ZachL111/open-conjectures-public/tree/v2026.12.16/problems/graph-hunt-2/triplet-sombor/lean
+    relationship: independent
+    note: Zachary J. Lewis proves the triangle-free triplet maximum for n ≥ 4.
+  - id: https://github.com/jtraverso/turan-stability
+    relationship: independent
+    note: Juan Pablo Traverso Gianini formalizes Füredi's classical stability theorem independently.
+
+status:
+  scope: >-
+    The six submitted statements have complete proofs in Solution. The
+    counts exclude six intentional theorem placeholders in the separate
+    Challenge specification, which imports only Mathlib. The solution uses
+    Mathlib's Turán theorem including its equality case.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: [ChatGPT, OpenAI Codex]
+      framework: OpenAI ChatGPT and Codex
+      tool_setup: >-
+        AI agents used Lean 4.37.0, Mathlib, Lake, Comparator, kernel
+        replay, C++ enumeration, Python and SymPy. The local sandbox
+        configuration and independent check results are in Verification.md.
+      prompting_notes: >-
+        The maintainer requested an extension of the triplet project to
+        connected sets of arbitrary size with uniqueness, the optimal
+        universal constant, stability and verification.
+  notes: >-
+    Vova Osmuk (volodimier) directed the project and maintains the repository.
+    AI generated the mathematical argument, Lean proofs, tests and exposition.
+
+fidelity:
+  divergences: >-
+    Degrees are measured in the full graph. Each connected induced set
+    contributes once. The general gap and equality claims apply to arbitrary
+    finite vertex types. Stability and sharpness use labelled graphs on Fin n
+    so edits compare graphs on one vertex set. The sharp coefficient is uniform
+    across k and r. The square-root order is necessary, with no assertion of an
+    optimal edit prefactor. No classification of general runners-up is claimed.
+
+review:
+  status: agent-reviewed
+  reviewers: [OpenAI Codex]
+  notes: >-
+    Page 6 of the paper maps the six results to Lean. StatementCheck.lean
+    checks the k = 2 and k = 3 interpretations, the improvement over the
+    earlier triplet estimate and a numerical stability implication. The
+    six-vertex ranking is a separate finite computation. The local checks
+    cover the solution and the statement comparison. No human peer review
+    or hosted verification is claimed.
+
+alignment:
+  namespace: CS
+  statements:
+    - source: "Paper, pp. 1–2, connectivity and clique restriction"
+      lean: CS.admissible
+      module: Solution
+      status: proved
+    - source: "Paper, pp. 1–4, score loss per unit of edge deficit"
+      lean: CS.gap_bound
+      module: Solution
+      status: proved
+    - source: "Paper, pp. 1–4, maximum and equality case"
+      lean: CS.maximum
+      module: Solution
+      status: proved
+    - source: "Paper, p. 4, sharpness of the uniform coefficient"
+      lean: CS.optimal_constant
+      module: Solution
+      status: proved
+    - source: "Paper, p. 5, edge deficit, deletions and edits"
+      lean: CS.stability
+      module: Solution
+      status: proved
+    - source: "Paper, p. 5, square-root lower bound for arbitrarily small tolerances"
+      lean: CS.optimal_stability_order
+      module: Solution
+      status: proved

@@ -1,0 +1,54 @@
+{
+  "Valid": {
+    "result": "accepted",
+    "compare_statements": "success",
+    "check_axioms": "success",
+    "kernels": {
+      "nanoda": "success",
+      "lean4lean": "success",
+      "con-ron": "success",
+      "con-leche": "success",
+      "Lean paranoid": "success",
+      "Lean default": "success"
+    }
+  },
+  "BadStatement": {
+    "result": "failure",
+    "compare_statements": "failure",
+    "check_axioms": "skipped",
+    "kernels": {
+      "nanoda": "skipped",
+      "lean4lean": "skipped",
+      "con-ron": "skipped",
+      "con-leche": "skipped",
+      "Lean paranoid": "skipped",
+      "Lean default": "skipped"
+    }
+  },
+  "ExtraAxiom": {
+    "result": "failure",
+    "compare_statements": "success",
+    "check_axioms": "failure",
+    "kernels": {
+      "nanoda": "skipped",
+      "lean4lean": "skipped",
+      "con-ron": "skipped",
+      "con-leche": "skipped",
+      "Lean paranoid": "skipped",
+      "Lean default": "skipped"
+    }
+  },
+  "WrongType": {
+    "result": "failure",
+    "compare_statements": "success",
+    "check_axioms": "success",
+    "kernels": {
+      "nanoda": "failure",
+      "lean4lean": "failure",
+      "con-ron": "failure",
+      "con-leche": "failure",
+      "Lean paranoid": "failure",
+      "Lean default": "failure"
+    }
+  }
+}

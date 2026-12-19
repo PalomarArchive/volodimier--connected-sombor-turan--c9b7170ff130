@@ -1,0 +1,43 @@
+{"version": "0.1.0",
+ "sandboxed": false,
+ "report":
+ {"resolve_dependencies":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "kernel_reports":
+  {"nanoda":
+   {"output":
+    {"proc":
+     {"stdout": "Skipped exported but unpermitted axioms [\"sorryAx\"]\n",
+      "stderr": ""}},
+    "judgement": "success"},
+   "lean4lean":
+   {"output":
+    {"proc":
+     {"stdout":
+      "[anonymous]:thmDecl _private.Init.Data.Array.Extract.0.Array.extract_append._proof_1_1: lean4lean took 1071\n[anonymous]:thmDecl _private.Init.Data.Vector.Extract.0.Vector.extract_append._proof_1: lean4lean took 1590\n[anonymous]:thmDecl _private.Init.Data.String.Lemmas.Lossy.0.String.fromUTF8Lossy_surrogate_append._proof_1_10: lean4lean took 1508\nchecked 285289 declarations\n",
+      "stderr": ""}},
+    "judgement": "success"},
+   "con-ron":
+   {"output":
+    {"proc":
+     {"stdout": "con-ron: accepted 285292 declarations (--verified)\n",
+      "stderr": ""}},
+    "judgement": "success"},
+   "con-leche":
+   {"output":
+    {"proc":
+     {"stdout": "con-leche: accepted 285292 declarations (--verified)\n",
+      "stderr":
+      "con-leche: stats: phases: parse 5.2s (index 0.9s), check 26.1s\ncon-leche: stats: check pool: 26.092s wall, 9 workers, 285292 records, busy 233.453s (99.4%); tail 0.066s after the last start, 9 busy then, 0.005s worker-time in it (0.9%)\ncon-leche: stats: peak RSS 1.37 GiB\n"}},
+    "judgement": "success"},
+   "Lean paranoid":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+   "Lean default":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+  "check_axioms":
+  {"output":
+   {"str": {"string": "Uses axioms: propext, Classical.choice, Quot.sound"}},
+   "judgement": "success"},
+  "build_report":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+ "judgement": "accepted"}

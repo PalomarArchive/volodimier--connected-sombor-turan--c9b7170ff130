@@ -1,0 +1,290 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=25mm,headheight=15pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype,tikz}
+\usepackage[unicode]{hyperref}
+\definecolor{ink}{HTML}{162E45}
+\definecolor{sea}{HTML}{006961}
+\definecolor{rust}{HTML}{A3431E}
+\definecolor{muted}{HTML}{415E72}
+\definecolor{linecol}{HTML}{B5CED2}
+\definecolor{pale}{HTML}{ECF7F5}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={A sharp Turán bound for connected Sombor sums},
+ pdfsubject={A uniform bound on score loss, with uniqueness and edit stability},
+ pdfauthor={Vova Osmuk (project lead)},
+ pdfkeywords={Sombor index, Turán graph, stability}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea}EXTREMAL GRAPH THEORY}
+\fancyhead[R]{\small\sffamily\color{muted}Sombor indices \enspace / \enspace Research note}
+\fancyfoot[L]{\small\sffamily\color{muted}Connected Sombor sums \quad / \quad 19 December 2026}
+\fancyfoot[R]{\small\sffamily\color{sea}\bfseries \thepage}
+\renewcommand{\headrulewidth}{0.45pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\hd}[1]{\par{\sffamily\bfseries\LARGE\color{ink}#1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{sea}#1\par}\nobreak}
+\newcommand{\panel}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\color{ink}#1\end{minipage}}\endgroup\par}
+\newcommand{\B}{T_r(n)}
+\newcommand{\loss}{\Delta F}
+\newcommand{\diff}{\mathop{\rm dist}}
+\newcommand{\C}[2]{\binom{#1}{#2}}
+\newcommand{\refitem}[1]{\par\noindent\hangindent=1.95em\hangafter=1\makebox[1.95em][l]{\color{sea}\textbf{[#1]}}}
+\newcommand{\repo}{https://github.com/volodimier/connected-sombor-turan}
+\newcommand{\bm}[2]{\pdfbookmark[1]{#1}{#2}}
+\raggedbottom
+\begin{document}
+\bm{The theorem}{theorem}
+\color{ink}
+{\sffamily\bfseries\fontsize{25}{28}\selectfont A sharp Tur\'an bound for\\connected Sombor sums\par}
+\vspace{2pt}
+{\large\sffamily\color{sea}Vova Osmuk \enspace{\normalfont\small Project lead \quad / \quad Lean 4.37.0}\par}
+\medskip
+\textbf{Abstract.} We sum the lengths of degree vectors over connected induced $k$-sets. For every $k$, the same Tur\'an graph uniquely maximizes the sum under a clique restriction. We prove a sharp uniform bound on the loss per unit of edge deficit and an edit bound of optimal square-root order.
+
+\smallskip
+\begin{minipage}[c]{.35\linewidth}
+\centering
+\begin{tikzpicture}[scale=1.09]
+\foreach \p/\x/\y in {a/-0.54/1.14,b/0.54/1.14,c/-1.32/0.00,d/-0.78/-1.04,e/1.32/0.00,f/0.78/-1.04}
+  \coordinate (\p) at (\x,\y);
+\foreach \i in {a,b} \foreach \j in {c,d,e,f} \draw[muted!78,line width=.85pt] (\i)--(\j);
+\foreach \i in {c,d} \foreach \j in {e,f} \draw[muted!78,line width=.85pt] (\i)--(\j);
+\foreach \i/\col in {a/sea,b/sea,c/ink,d/ink,e/rust,f/rust}
+ \filldraw[fill=\col,draw=white,line width=1.1pt] (\i) circle(4.5pt);
+\node[below,font=\small\sffamily,text=muted] at (0,-1.23) {$T_3(6)$ \quad groups of $2,2,2$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.63\linewidth}
+\textbf{One graph wins for every $k$.} Split $n$ vertices as evenly as possible into $r$ groups. Join every pair from different groups and leave pairs within each group unjoined. This is the Tur\'an graph $B=\B$.
+
+\smallskip
+In $T_3(6)$, each vertex has four neighbours. All 20 triples are connected, so they score $20\cdot4\sqrt3$. All 15 four-dot sets are connected too, and score $15\cdot4\sqrt4=120$.
+\end{minipage}
+
+\smallskip
+\sub{The score}
+In a finite simple undirected graph $X$ with $e(X)$ edges, let $\mathcal C_k(X)$ consist of the $k$-element vertex sets whose induced graph is connected. Count each set once. Take degrees $d_X$ in the \emph{whole} graph, and put
+\[
+  w_X(S)=\sqrt{\sum_{v\in S}d_X(v)^2},
+  \qquad F_k(X)=\sum_{S\in\mathcal C_k(X)}w_X(S).
+\]
+Thus $F_2$ is the usual Sombor index and $F_3$ is the triplet Sombor index. A triangle counts once, regardless of how many paths it contains.
+
+\panel{\textbf{\sffamily\color{sea}Theorem.} Let $n\ge3$, $2\le r\le n$ and $2\le k\le n$. For any $K_{r+1}$-free graph $G$ on $n$ vertices, even a disconnected one, write $t=e(B)-e(G)$. The graph $B$ is connected and $K_{r+1}$-free, and
+\[
+ \displaystyle F_k(B)-F_k(G)\ \ge\ \frac{\sqrt{k}}{2(n-1)}\binom nk\,t .
+\]
+Equality of scores holds exactly when $G\cong B$. The factor $1/2$ is best possible uniformly over $n,r,k$.}
+
+\sub{What changes for triples?}
+At $k=3$ this gives a loss of at least $\sqrt3\,n(n-2)t/12$. The earlier triplet bound~[1] is $\sqrt3\,n(n-2)/48$ for every other shape. The guarantee improves by a factor of $4t$ when $G\not\cong B$. A deficit of one edge can still require many edits.
+
+\sub{Why the edge count alone is insufficient}
+A vertex of high degree can raise many summands at once. We control both the squared degrees and how often a vertex appears in a connected set. On page 5 we recover the structure of the graph from a near-maximal score.
+\vfill
+{\small\color{muted}OpenAI ChatGPT and Codex generated the argument, formalization and exposition under the project lead's direction. Page 6 links the proofs and discusses earlier results.}
+\newpage
+\bm{Two graph estimates}{graph}
+\hd{Two graph estimates}
+Write $e_X=|E(X)|$ and $Z_X=\sum_v d_X(v)^2$. A clique in $B$ uses each part at most once. Two vertices in a common part have a neighbour in another part, so $B$ is connected.
+
+\sub{1 \quad A partition that controls degrees and deletions}
+There is a complete $r$-partite graph $H$ on the same vertices, allowing empty parts, with $d_H(v)\ge d_G(v)$ for every vertex. Moreover, the number $I$ of edges of $G$ within parts of $H$ satisfies $I\le e_H-e_G$.
+
+Choose a vertex of largest degree. Let $U$ be its neighbourhood and $W$ the remaining vertices, including that vertex. Use $W$ as one part, join it completely to $U$, and recurse on $G[U]$ with $r-1$ parts. This works since $U$ contains no $K_r$. Stop on an empty set or at $r=1$, when the graph is edgeless. Each vertex of $W$ now has the old maximum degree $|U|$. Vertices of $U$ lose no degree within $U$ by induction and gain any missing neighbours in $W$.
+
+For the second assertion, summing degrees over $W$ gives
+\[
+ 2e(G[W])+e_G(W,U)\le |W|\,|U|.
+\]
+Thus at least $2e(G[W])$ cross edges are missing. Adding them and deleting all internal edges of $W$ gains at least $e(G[W])$ edges. Summing over the recursive cuts proves the claim. This combines Erd\H{o}s's degree comparison~[2] with F\"uredi's deletion argument~[3].
+
+For part sizes $x\ge y+2$, changing $(x,y)$ to $(x-1,y+1)$ gains $u=x-y-1$ edges and lowers the sum of squared part sizes by $2u$. Repetition ends at $B$. Hence $e_G\le e_H\le e_B$. Equality throughout forces $H$ balanced and $I=0$, so $G=H$. This proves $t\ge1$ for every other shape.
+
+\sub{2 \quad A quantitative bound on squared degrees}
+Set $C=n$ if $r=2$ and $C=5n/4$ if $r\ge3$. We show that $B$ maximizes $J(X)=Z_X-Ce_X$ among $K_{r+1}$-free graphs. Equivalently,
+\[
+ \boxed{Z_B-Z_G\ge nt\quad(r=2),\qquad Z_B-Z_G\ge 5nt/4\quad(r\ge3).} \tag{1}
+\]
+\textbf{Cloning.} In a maximizer $X$ take nonadjacent vertices $a,b$. Replace the neighbours of $a$ by those of $b$, and separately do the reverse in a second graph. Neither change creates a forbidden clique, since a copy in a clique can be replaced by its original. The two edge counts sum to $2e_X$. The combined contribution of $a,b$ to $Z$ also doubles. Each other vertex either keeps its degree twice or gains one in one graph and loses one in the other. The latter case raises the combined sum of squares by two, contradicting maximality. Thus nonadjacent vertices have identical neighbourhoods. Equal open neighbourhoods therefore partition the graph into independent sets with all cross edges present. There are at most $r$ classes.
+
+\textbf{Balancing.} Pad with empty parts and choose a maximizing size vector minimizing the sum of squares. A part of size $x$ contributes $x((n-x)^2-C(n-x)/2)$ to $J$. For $x\ge y+2$, set $h=n-x-y$. Balancing gains $u(n+3h-C)$ in $J$, which must be negative since balancing strictly lowers the sum of squares. For $r=2$ that is impossible. Otherwise merging gains $xy(C-n-3h)$, impossible if $y>0$. If $y=0$ and another part is positive, merging $x$ with that part gains strictly more than zero as $h$ decreases.
+
+Only the one-part alternative remains, with $J=0$. For $r\ge3$, $e_B\ge e(T_3(n))=\lfloor n^2/3\rfloor\ge5n^2/16$ by the first estimate and $n^2\bmod 3\in\{0,1\}$ (check $n=3$ separately). Hence $Z_B\ge4e_B^2/n\ge Ce_B$ by Cauchy--Schwarz. This proves (1).
+\newpage
+\bm{Incidences and convexity}{sets}
+\hd{Connected sets of at least three vertices}
+Fix $k\ge3$ and $t\ge1$. Put $N=\C nk$, $A=\C{n-1}{k-1}$, so $nA=kN$. Let $z$ be the midpoint of the extreme degrees in $B$. Then
+\[
+ z=n-\tfrac12\big(\lceil n/r\rceil+\lfloor n/r\rfloor\big),\quad n/2\le z\le n-1,\quad L=z^2,\quad s=\sqrt k\,z .
+\]
+Set $m_X=|\mathcal C_k(X)|$, $Q_X=\sum_{S\in\mathcal C_k(X)}w_X(S)^2$ and $\Phi_X=Q_X+s^2m_X$. Each vertex in $S$ contributes $d_X(v)^2+L$ to the term for $S$ in $\Phi_X$. Completing a square gives
+\[
+  2sF_k(X)=\Phi_X-\sum_{S\in\mathcal C_k(X)}(w_X(S)-s)^2.
+\]
+Degrees in $B$ lie within $1/2$ of $z$, so $|w_B(S)-s|\le\sqrt k/2$. Dropping a nonnegative sum for $G$ gives, with $\loss=F_k(B)-F_k(G)$,
+\[
+  2s\loss\ \ge\ \Phi_B-\Phi_G-km_B/4. \tag{2}
+\]
+\sub{Count through one vertex at a time}
+For a vertex of degree $d$, a connected $k$-set through it must contain a neighbour. At most $A-\C{n-1-d}{k-1}$ sets qualify. This count is exact in any complete multipartite graph, where meeting two parts suffices for connectivity. Use zero for binomials with top smaller than bottom. Summing the contributions $d^2+L$ gives
+\[
+ \Phi_X\le A(Z_X+nL)-\sum_v b(d_X(v)),
+ \qquad b(d)=(d^2+L)\C{n-1-d}{k-1}, \tag{3}
+\]
+with equality for $B$. We claim that $B$ minimizes the subtracted sum.
+
+\textbf{Pass to $H$.} For $1\le D<n$, put $M=n-1-D$. Pascal's identity gives
+\[
+ b(D-1)-b(D)=\big((D-1)^2+L\big)\C M{k-2}-(2D-1)\C M{k-1}\ge0,
+\]
+because $\C M{k-1}\le\frac{n-D}{k-1}\C M{k-2}$ and $(2D-1)(n-D)/(k-1)\le D(n-D)\le L$. Thus the degree increases from $G$ to $H$ cannot raise the sum.
+
+\textbf{Balance $H$.} A part of size $a$ contributes $k f(a)$, where $f(a)=\C ak((n-a)^2+L)$. Its second difference $f(j+2)-2f(j+1)+f(j)$ vanishes for $0\le j<k-2$. For $k-2\le j\le n-2$, set $p=n-j-2$, $v=j-k+2$, so $n=p+v+k$. Applying Pascal's identity twice gives
+\[
+ \frac{\Delta^2 f(j)}{\C j{k-2}}=p^2+L-\frac{(4p+2)v}{k-1}+\frac{2v(v-1)}{k(k-1)}.
+\]
+For $k=3$, use $L\ge n^2/4$. For $k\ge4$, drop the last term, replace $k-1$ in the negative term by $3$, and use $L\ge(p+v+4)^2/4$. The respective lower bounds are
+\[
+\begin{aligned}
+ k=3\quad &\tfrac54(p-3v/5)^2+2v^2/15+v/6+3p/2+9/4,\\
+ k\ge4\quad &\tfrac54(p-v/3)^2+v^2/9+4v/3+2p+4 .
+\end{aligned}
+\]
+Thus the first differences of $f$ are nondecreasing. Each balancing move satisfies $f(x-1)+f(y+1)\le f(x)+f(y)$, proving the claim.
+\newpage
+\bm{Gap, equality and sharpness}{gap}
+\hd{The gap and its best uniform constant}
+\sub{Finish the case $k\ge3$}
+By (3) and the claim, $\Phi_B-\Phi_G\ge A(Z_B-Z_G)$. Inserting (1) into (2) and using $m_B\le N$ gives
+\[
+ 2s\loss\ \ge\ kN
+ \begin{cases}
+ t-1/4 & r=2,\\
+ 5t/4-1/4 & r\ge3.
+ \end{cases}
+\]
+When $r=2$, we have $z=n/2\le3(n-1)/4$ and $t-1/4\ge3t/4$. When $r\ge3$, we have $z\le n-1$ and $5t/4-1/4\ge t$. Either way the right side is at least $kNzt/(n-1)$. Division by $2s=2\sqrt k\,z$ proves the bound.
+
+\sub{The special case of edges}
+For $k=2$, $m_X=e_X$ and $Q_X=\sum_v d_X(v)^3$, since a vertex occurs once for each incident edge. In passing from $G$ to $H$, each unit increase of a degree gains at least one unit in its cube. Thus $Q_H-Q_G\ge2(e_H-e_G)$.
+
+In a balancing move let $u=x-y-1$ and $h=n-x-y$. With $g(a)=a(n-a)^3$, expansion gives
+\[
+ g(x-1)+g(y+1)-g(x)-g(y)
+ = u\big[u^2+1+3h(n+h)\big]\ge2u.
+\]
+Summing yields $Q_B-Q_G\ge 2t$. Our target now is $\loss\ge\sqrt2\,nt/4$.
+
+\textbf{Two parts.} Choose $s=\sqrt{\lfloor n/2\rfloor^2+\lceil n/2\rceil^2}$, the weight of every edge of $B$. The square identity on page 3 has zero error for $B$, so $2s\loss\ge s^2t$. As $s\ge n/\sqrt2$, this suffices.
+
+\textbf{At least three parts.} Return to $s=\sqrt2\,z$. By (2),
+\[
+ 2s\loss\ge (2z^2+2)t-e_B/2.
+\]
+Here $e_B/2\le n(z+1/2)/4$ and $z\ge z_0=(4n-1)/6$ by the midpoint formula at $r=3$ and monotonicity in $r$. The following quadratic is increasing for $z\ge n/2$. Evaluating it at $z_0$ gives
+\[
+ z(2z-n)+2-\frac{n(z+1/2)}4\ \ge\ \frac{4n^2-26n+148}{72}>0 .
+\]
+Since $t\ge1$, this implies $2s\loss\ge nzt$, as required. If $t=0$ then $G\cong B$ by page 2, so the scores agree. For $t>0$ the lower bound is positive, proving uniqueness. \hfill$\square$
+
+\sub{Why the constant cannot be larger}
+Let $k=r=2$, $n=2m$, $m\ge2$, and compare $B=K_{m,m}$ to $G=K_{m-1,m+1}$. There is one fewer edge in $G$. Within each graph all edges have the same weight. The ratio of the actual loss to our lower bound is
+\[
+ \frac{\sqrt2\,[m^3-(m^2-1)\sqrt{m^2+1}]}{m/\sqrt2}
+ =2-\frac{2(1-1/m^2)}{\sqrt{1+1/m^2}+1}\ \longrightarrow\ 1 .
+\]
+This proves sharpness over the whole family. A stronger constant for triples alone is still possible.
+
+\panel{\textbf{\sffamily\color{sea}One fewer edge can mean many changes.} On $2m$ dots the two partitions above differ by moving a dot from the larger group to the smaller one. That dot loses $m-1$ neighbours and gains $m$. In total, $2m-1$ edges change. Page 5 shows why fewer edits cannot work.}
+\newpage
+\setlength{\parskip}{3.75pt}
+\bm{Stability and its optimal order}{edits}
+\hd{What a near-perfect score tells us}
+Suppose $\varepsilon\ge0$ and $F_k(G)\ge(1-\varepsilon)F_k(B)$. Write $\diff(G,B)$ for the fewest single-edge additions and deletions needed to reach any copy of $B$.
+
+\panel{\textbf{\sffamily\color{sea}Stability.} The graph $G$ can be made $r$-partite by deleting at most $t$ edges, and
+\[
+ t\le 2\varepsilon(n-1)^2,\qquad
+ \diff(G,B)\le 3t+n\sqrt{2t/r}
+ \le (6\varepsilon+2\sqrt{\varepsilon/r})n^2.
+\]
+\textbf{Example.} For 100 dots with four-way cliques forbidden, $B$ has parts $34,33,33$ and $3{,}333$ edges. A score of at least $99.99\%$ of the maximum gives $t\le1.9602$. Thus at least $3{,}332$ edges remain and at most one deletion makes the graph tripartite. This holds for every choice of $k$.}
+
+\sub{From scores to edits}
+The first bound follows by combining the theorem with $F_k(B)\le\sqrt k(n-1)\C nk$. For the partition from page 2 put $\delta=e_B-e_H$. We have $0\le\delta\le t$ and $I\le t-\delta$, giving the deletion claim.
+
+Among balanced colourings choose one changing as few vertices as possible from the colouring of $H$. Write $a_i,b_i$ for the old and new class sizes. No class can both send and receive a vertex. Swapping the destinations of such a pair would undo at least one move. For each move $i\to j$ we have $b_i\ge b_j$, since otherwise reversing it preserves balance. Summing $b_i-b_j$ over moves gives $\sum_i b_i(a_i-b_i)\ge0$. Thus
+\[
+ \sum_i(a_i-b_i)^2\le\sum_i(a_i^2-b_i^2)=2\delta.
+\]
+Since no class both sends and receives, the number of moves is $\tfrac12\sum_i|a_i-b_i|\le\sqrt{r\delta/2}$ by Cauchy--Schwarz. Each can create at most $\lceil n/r\rceil-1\le n/r$ new internal edges in the final partition. Hence the number $D$ of edges of $G$ inside its new parts is at most $t-\delta+n\sqrt{\delta/(2r)}$. Delete these and add the $t+D$ missing cross edges. The edit cost is $t+2D\le 3t+n\sqrt{2t/r}$ since $\delta\le t$. Substituting the bound on $t$ gives the relative estimate.
+
+\sub{Why square-root order is necessary}
+Given any $\eta>0$, take $m\ge2$ large enough that $\varepsilon=1/m^2<\eta$. In the bipartite example on page 4, $F_2(G)/F_2(B)=(1-\varepsilon)\sqrt{1+\varepsilon}\ge1-\varepsilon$. To reach any balanced copy, after interchanging colours if needed, some $1\le j\le m$ vertices must change colour. Exactly the pairs with one changed endpoint switch adjacency. Hence
+\[
+ \diff(G,B)\ge 2m-1\ge m=\tfrac14\sqrt{\varepsilon}\,n^2,
+ \qquad\text{since }j(2m-j)\ge 2m-1.
+\]
+No larger exponent of $\varepsilon$ works uniformly, even at $r=k=2$. This proves sharpness of the exponent alone.
+
+\sub{An example on six vertices}
+For $k=r=3$, the two challengers below tie on edges and differ on triples.
+\par\smallskip\begingroup\centering\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}lrr}
+\toprule
+\textbf{Construction} & \textbf{Edges} & \textbf{Triplet score}\\
+\midrule
+Complete tripartite, parts $2,2,2$ & 12 & $138.5641$ \\
+Complete tripartite, parts $1,2,3$ & 11 & $123.8436$ \\
+Parts $2,2,2$ with one edge removed & 11 & $116.2122$ \\
+\bottomrule
+\end{tabular*}
+\par\endgroup
+Exhaustion of the six-vertex case gives the $1,2,3$ construction as the unique runner-up up to isomorphism. The true gap here is about $14.7204$, above the bound $2\sqrt3$.
+\newpage
+\bm{Related work and formal verification}{sources}
+\hd{Related work and formal verification}
+\setlength{\parskip}{4pt}
+\textbf{Special cases.} Wali and Guji~[4, Thm.~3] state the ordinary Sombor extremum at fixed clique number. Gerbner~[5, Thm.~1.5 and Lemma~1.6] treats monotone sums over edges in triangle-free graphs, with stability towards a complete bipartite graph. When $k=n$ and $G$ is connected, $F_n(G)^2=Z_G$, the squared-degree case of Caro and Yuster~[6, p.~4].
+
+For triples~[7], the triangle-free problem of Ding, Zuo and Jahanbani~[8, Conj.~2] has Lean proofs by Zhou~[9] and Lewis~[10]. Our earlier project~[1] treats all clique limits for triples. The present bound applies to every set size and controls the edge deficit. F\"uredi~[3] gives the deletion estimate from that deficit. Kor\'andi, Roberts and Scott~[11] study exact deletion stability and discuss the effect of unbalanced parts on distance to $B$.
+
+\textbf{Counting convention.} The path sum in~[12, Eq.~(1.7)] counts three paths of length two on a triangle. Here it contributes once. Hypergraph Sombor sums~[13] use hypergraph degrees. We use degrees in the original simple graph. We make no priority claim. Further comparisons appear in the \href{\repo/blob/main/Literature.md}{literature notes}.
+
+\sub{From the paper to Lean}
+In the \href{\repo}{repository}, \texttt{Challenge.lean} states the six results. The separate \texttt{Solution.lean} proves them. The edit results use a common labelled vertex set. The sharpness proofs use explicit finite witnesses. The limit on page 4 explains the same obstruction.
+\par\smallskip\begingroup\centering\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}llr}
+\toprule
+\textbf{Assertion} & \textbf{Lean declaration} & \textbf{Pages}\\
+\midrule
+Connectivity and clique bound & \texttt{CS.admissible} & 1--2\\
+Score loss per edge of deficit & \texttt{CS.gap\_bound} & 1--4\\
+Maximum and equality case & \texttt{CS.maximum} & 1--4\\
+Best universal coefficient & \texttt{CS.optimal\_constant} & 4\\
+Deletions and edits & \texttt{CS.stability} & 5\\
+Necessity of square-root order & \texttt{CS.optimal\_stability\_order} & 5\\
+\bottomrule
+\end{tabular*}\par\endgroup
+{\small All six statements passed local Comparator checks. Separate Lean tests cover the edge and triplet formulas and the 100-vertex example. The six-vertex ranking is a finite computation.}
+
+\sub{References}
+\begingroup\footnotesize\setlength{\parskip}{3.1pt}
+\refitem{1}V.~Osmuk, project lead. \href{https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b}{A quantitative Tur\'an theorem for the triplet Sombor index}. \href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000225&version=1}{Palomar 000225, v1} (2026).
+\refitem{2}P.~Erd\H{o}s. \href{https://www.renyi.hu/~p_erdos/1971-27.pdf}{Tur\'an P\'al gr\'af t\'etel\'er\H{o}l}. \emph{Mat. Lapok} 21 (1970), 249--251.
+\refitem{3}Z.~F\"uredi. \href{https://doi.org/10.1016/j.jctb.2015.05.001}{A proof of the stability of extremal graphs, Simonovits' stability from Szemer\'edi's regularity}. \emph{J. Combin. Theory Ser.~B} 115 (2015), 66--71, Theorem 1.
+\refitem{4}M.~Wali and R.~Guji. \href{https://doi.org/10.3390/axioms13010066}{Extremal Sombor index of graphs with cut edges and clique number}. \emph{Axioms} 13 (2024), 66.
+\refitem{5}D.~Gerbner. \href{https://doi.org/10.1016/j.dam.2024.10.008}{On extremal values of some degree-based topological indices with a forbidden or a prescribed subgraph}. \emph{Discrete Appl. Math.} 360 (2025), 459--466.
+\refitem{6}Y.~Caro and R.~Yuster. \href{https://doi.org/10.37236/1525}{A Tur\'an type problem concerning the powers of the degrees of a graph}. \emph{Electron. J. Combin.} 7 (2000), R47.
+\refitem{7}M.~A. Sultan, F.~Shaveisi and B.~Edalatzadeh. \href{https://doi.org/10.46793/match.97-3.18026}{Triplet Sombor index of graphs}. \emph{MATCH} 97 (2027), 1263--1280.
+\refitem{8}X.~Ding, X.~Zuo and A.~Jahanbani. \href{https://doi.org/10.46793/match.98-1.46726}{On the triplet Sombor index: Corrections and extremal results}. \emph{MATCH} 98 (2027), 457--476.
+\refitem{9}P.~Zhou. \href{https://github.com/meanpickle/triplet-sombor-conjecture-lean4/blob/v1.0.1/lean_tso/TripletSombor/Extremal.lean}{The Mantel--Tur\'an problem for the triplet Sombor index}. Lean project v1.0.1 (2026).
+\refitem{10}Z.~J. Lewis. \href{https://github.com/ZachL111/open-conjectures-public/tree/v2026.12.16/problems/graph-hunt-2/triplet-sombor}{Three conjectures on the triplet Sombor index}. Release v2026.12.16, Theorem~2.
+\refitem{11}D.~Kor\'andi, A.~Roberts and A.~Scott. \href{https://doi.org/10.19086/aic.31079}{Exact stability for Tur\'an's theorem}. \emph{Adv. Combin.} (2021).
+\refitem{12}B.~Basavanagoud and G.~Veerapur. \href{https://doi.org/10.22342/jims.29.2.1122.135-149}{Chemical applicability of second order Sombor index}. \emph{J. Indones. Math. Soc.} 29 (2023), 135--149.
+\refitem{13}S.~S. Shetty and K.~A. Bhat. \href{https://doi.org/10.46793/match.91-1.235S}{Sombor index of hypergraphs}. \emph{MATCH} 91 (2024), 235--254.
+\par\endgroup
+\end{document}

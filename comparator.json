@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CS.admissible",
+    "CS.gap_bound",
+    "CS.maximum",
+    "CS.optimal_constant",
+    "CS.stability",
+    "CS.optimal_stability_order"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
