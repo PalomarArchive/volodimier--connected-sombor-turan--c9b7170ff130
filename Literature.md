@@ -21,11 +21,28 @@ The comparison uses three features of the [definition](Challenge.lean). Each uno
 
 [Korándi, Roberts and Scott](https://doi.org/10.19086/aic.31079) study exact deletion stability close to the extremal edge count. They also explain why moving a vertex between parts may have a much greater effect on distance to a balanced copy than on the number of edges. Here the starting quantity is the **connected-set score**. The gap transfers a score guarantee to an edge deficit, and an integer balancing argument gives the distance to a balanced copy. The example in the paper establishes sharpness of the exponent in the score tolerance. We do not claim a best edit prefactor.
 
-## Nearby definitions and a remaining uncertainty
+## Nearby definitions
 
 - [Basavanagoud and Veerapur, equation (1.7)](https://jims-a.org/index.php/jimsa/article/download/1122/359) sum over paths. A triangle supports three paths of length two and contributes one connected set here. Conversely a four-vertex star is a connected set with no spanning path.
 - [Shetty and Bhat](https://doi.org/10.46793/match.91-1.235S) use hyperedges with degrees defined by hypergraph incidence. Turning the connected sets into hyperedges generally changes the degrees used in the weights.
-- The bibliographic record for [Meiling You and Hanyuan Deng, *On higher-order Sombor index*](https://doi.org/10.22049/cco.2023.28658.1654), *Communications in Combinatorics and Optimization* 9 (2024), was located. The full text could not be checked. The extent of any overlap remains unresolved.
+
+### You and Deng's higher-order Sombor index
+
+Meiling You and Hanyuan Deng, [*On higher-order Sombor index*](https://doi.org/10.22049/cco.2023.28658.1654), *Communications in Combinatorics and Optimization* **9** (3), 579–594 (2024). The [publisher's PDF](https://comb-opt.azaruniv.ac.ir/article_14623_f60f8a2ae984bcb21f7626feb8c776a2.pdf) gives this title on p. 579 and lists 10 September 2023 as the online publication date.
+
+**What is counted.** Equation (4) on [p. 580](https://comb-opt.azaruniv.ac.ir/article_14623_f60f8a2ae984bcb21f7626feb8c776a2.pdf#page=2) sums the Euclidean norm of the full-graph degrees along each path of length $h$. Set $h=k-1$ to compare groups of the same size. A set contributes its weight once for each distinct undirected path spanning it. Our $F_k$ counts the set once whenever it induces a connected graph.
+
+**Pairs and triples.** Both definitions give the ordinary Sombor index on pairs. A connected triple induces either a path or a triangle. The path has one spanning path and the triangle has three. Writing $\mathcal T(G)$ for the unordered triangles and $w_G(S)$ for the weight in our paper gives the exact comparison below.
+
+$$
+{}^{2}\!SO(G) = F_3(G) + 2\sum_{S\in\mathcal T(G)} w_G(S).
+$$
+
+**Four vertices.** Even on a tree the two counts can differ. The star $K_{1,3}$ has no path of length three. Its order-three path sum is zero, while its four vertices contribute $\sqrt{3^2+1^2+1^2+1^2}=2\sqrt{3}$ to $F_4$.
+
+**Where the results overlap.** The second-order index equals $F_3$ on every triangle-free graph, in particular on trees. Theorem 3 (p. 587) identifies the path and star as the unique minimum and maximum among trees of order $n\ge4$. For $3\le\Delta\le n-3$, Corollary 3 (p. 589) gives the same fixed-maximum-degree tree minimum and equality case as [the earlier Lean theorem on Conjecture 3](https://github.com/volodimier/triplet-sombor-proof/blob/120c26b85d657e50123076fcd0fa8c35c1b672f6/Challenge.lean#L128-L133). The minimizing tree has $\Delta-1$ arms of length one and one arm of length $n-\Delta$.
+
+The paper also studies how the sequence of path indices determines starlike trees of given maximum degree (Corollary 2, p. 583) and tests the second-order index on octane isomers (Section 4). Its tree results provide prior work on the cases above. The paper does not state the all-$k$ clique-free maximum for connected sets, the sharp uniform loss coefficient or the score-to-edit bounds proved here. This comparison settles the scope of this particular citation. It does not establish priority.
 
 ## Search coverage
 

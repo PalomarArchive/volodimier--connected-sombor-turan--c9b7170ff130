@@ -252,10 +252,10 @@ Exhaustion of the six-vertex case gives the $1,2,3$ construction as the unique r
 
 For triples~[7], the triangle-free problem of Ding, Zuo and Jahanbani~[8, Conj.~2] has Lean proofs by Zhou~[9] and Lewis~[10]. Our earlier project~[1] treats all clique limits for triples. The present bound applies to every set size and controls the edge deficit. F\"uredi~[3] gives the deletion estimate from that deficit. Kor\'andi, Roberts and Scott~[11] study exact deletion stability and discuss the effect of unbalanced parts on distance to $B$.
 
-\textbf{Counting convention.} The path sum in~[12, Eq.~(1.7)] counts three paths of length two on a triangle. Here it contributes once. Hypergraph Sombor sums~[13] use hypergraph degrees. We use degrees in the original simple graph. We make no priority claim. Further comparisons appear in the \href{\repo/blob/main/Literature.md}{literature notes}.
+\textbf{Paths and connected sets.} Basavanagoud and Veerapur~[12, Eq.~(1.7)] and You and Deng~[14, p.~580, Eq.~(4)] sum the same degree norm over paths of length $k-1$. At $k=3$ each triangle supports three such paths but contributes once to $F_3$. Thus the second-order path index equals $F_3$ on triangle-free graphs. On trees, You and Deng give both extrema [14, Thm.~3] and the minimum at fixed maximum degree [14, Cor.~3]. At $k=4$ the two sums differ even on the star $K_{1,3}$, which has no spanning path. Hypergraph sums~[13] use incidence degrees. See the \href{\repo/blob/main/Literature.md}{literature notes}. We make no priority claim.
 
 \sub{From the paper to Lean}
-In the \href{\repo}{repository}, \texttt{Challenge.lean} states the six results. The separate \texttt{Solution.lean} proves them. The edit results use a common labelled vertex set. The sharpness proofs use explicit finite witnesses. The limit on page 4 explains the same obstruction.
+In the \href{\repo}{repository}, \texttt{Challenge.lean} states the results and \texttt{Solution.lean} proves them. The edit bounds use a common labelled vertex set. Sharpness follows from explicit finite examples.
 \par\smallskip\begingroup\centering\small\renewcommand{\arraystretch}{1.13}
 \begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}llr}
 \toprule
@@ -272,7 +272,7 @@ Necessity of square-root order & \texttt{CS.optimal\_stability\_order} & 5\\
 {\small All six statements passed local Comparator checks. Separate Lean tests cover the edge and triplet formulas and the 100-vertex example. The six-vertex ranking is a finite computation.}
 
 \sub{References}
-\begingroup\footnotesize\setlength{\parskip}{3.1pt}
+\begingroup\footnotesize\setlength{\parskip}{2.4pt}
 \refitem{1}V.~Osmuk, project lead. \href{https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b}{A quantitative Tur\'an theorem for the triplet Sombor index}. \href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000225&version=1}{Palomar 000225, v1} (2026).
 \refitem{2}P.~Erd\H{o}s. \href{https://www.renyi.hu/~p_erdos/1971-27.pdf}{Tur\'an P\'al gr\'af t\'etel\'er\H{o}l}. \emph{Mat. Lapok} 21 (1970), 249--251.
 \refitem{3}Z.~F\"uredi. \href{https://doi.org/10.1016/j.jctb.2015.05.001}{A proof of the stability of extremal graphs, Simonovits' stability from Szemer\'edi's regularity}. \emph{J. Combin. Theory Ser.~B} 115 (2015), 66--71, Theorem 1.
@@ -286,5 +286,6 @@ Necessity of square-root order & \texttt{CS.optimal\_stability\_order} & 5\\
 \refitem{11}D.~Kor\'andi, A.~Roberts and A.~Scott. \href{https://doi.org/10.19086/aic.31079}{Exact stability for Tur\'an's theorem}. \emph{Adv. Combin.} (2021).
 \refitem{12}B.~Basavanagoud and G.~Veerapur. \href{https://doi.org/10.22342/jims.29.2.1122.135-149}{Chemical applicability of second order Sombor index}. \emph{J. Indones. Math. Soc.} 29 (2023), 135--149.
 \refitem{13}S.~S. Shetty and K.~A. Bhat. \href{https://doi.org/10.46793/match.91-1.235S}{Sombor index of hypergraphs}. \emph{MATCH} 91 (2024), 235--254.
+\refitem{14}M.~You and H.~Deng. \href{https://doi.org/10.22049/cco.2023.28658.1654}{On higher-order Sombor index}. \emph{Commun. Combin. Optim.} 9 (2024), 579--594.
 \par\endgroup
 \end{document}
