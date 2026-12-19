@@ -1,4 +1,6 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Palomar supports structured ORCID records. The generic v0.4 schema
+# accepts only plain names in its author and maintainer lists.
+# https://palomar-registry.org/how-to-submit
 version: v0.4
 
 project:
@@ -22,8 +24,14 @@ project:
     there exists a triangle-free example with n ≥ max(3,M) and k = n meeting
     the score hypothesis for r = 2 and differing from every balanced copy
     on strictly more than Cn² pairs.
-  authors: [volodimier]
-  responsible_maintainers: [volodimier]
+  authors:
+    - name: Volodymyr Osmuk
+      github: volodimier
+      orcid: "0009-0000-4026-2249"
+  responsible_maintainers:
+    - name: Volodymyr Osmuk
+      github: volodimier
+      orcid: "0009-0000-4026-2249"
   license: MIT
 
 repository:
@@ -35,7 +43,10 @@ classification:
 
 sources:
   - title: A sharp Turán bound for connected Sombor sums
-    authors: [volodimier]
+    authors:
+      - name: Volodymyr Osmuk
+        github: volodimier
+        orcid: "0009-0000-4026-2249"
     type: original-proof
     relationship: other
     location: paper/main.pdf, pp. 1–9
@@ -46,7 +57,10 @@ sources:
       earlier triplet theorem and adapts the partition arguments credited below.
       No priority claim is made for the invariant, its special cases or the theorem.
   - title: A quantitative Turán theorem for the triplet Sombor index
-    authors: [volodimier]
+    authors:
+      - name: Volodymyr Osmuk
+        github: volodimier
+        orcid: "0009-0000-4026-2249"
     id: https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000225&version=1
     type: other
     relationship: background
@@ -165,7 +179,7 @@ automation:
         universal constant and stability, followed by the sharp edit bound
         at each small score tolerance and verification.
   notes: >-
-    Vova Osmuk (volodimier) directed the project and maintains the repository.
+    Volodymyr Osmuk (volodimier) directed the project and maintains the repository.
     AI generated the mathematical argument, Lean proofs, tests and exposition.
     A Claude review of the earlier version explored fixed fractional
     bipartite imbalances and motivated the sharp stability question.

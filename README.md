@@ -1,5 +1,7 @@
 # A sharp Turán bound for connected Sombor sums
 
+**Volodymyr Osmuk** (Project lead) · [@volodimier](https://github.com/volodimier) · [ORCID 0009-0000-4026-2249](https://orcid.org/0009-0000-4026-2249) · [Citation](CITATION.cff)
+
 [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Lean statements](Challenge.lean) · [Proofs](Solution.lean) · [Proof guide](Proof.md) · [Verification](Verification.md)
 
 Suppose no $r+1$ dots may all be connected to one another. Score every connected group of $k$ dots by the Euclidean length of its list of degrees. Each degree counts neighbours anywhere in the drawing.
@@ -109,6 +111,6 @@ The [verification record](Verification.md) documents the local sandbox configura
 
 ## Provenance
 
-Vova Osmuk directed this project. OpenAI ChatGPT and Codex generated the argument, formalization, tests and exposition. The MIT-licensed [triplet Turán project](https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b) supplied the starting point for the degree comparison, balanced partitions, admissibility and verification tools. A Claude review of the earlier version explored bipartite graphs with a fixed fractional imbalance and prompted the question of sharp stability. No claim of publication priority or human peer review is made.
+Volodymyr Osmuk directed this project. OpenAI ChatGPT and Codex generated the argument, formalization, tests and exposition. The MIT-licensed [triplet Turán project](https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b) supplied the starting point for the degree comparison, balanced partitions, admissibility and verification tools. A Claude review of the earlier version explored bipartite graphs with a fixed fractional imbalance and prompted the question of sharp stability. No claim of publication priority or human peer review is made.
 
 [MIT license](LICENSE)
