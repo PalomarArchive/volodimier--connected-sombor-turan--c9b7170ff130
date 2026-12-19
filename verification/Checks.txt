@@ -1,16 +1,18 @@
-Checked 29 Lean files, 67 public results and 6 targets.
+Checked 38 Lean files, 89 public results and 8 targets.
 $ lean --version
 Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
 $ lake build
-Build completed successfully (3455 jobs).
+Build completed successfully (3471 jobs).
 $ lake build Challenge
 ⚠ [3387/3389] Replayed Challenge
-warning: Challenge.lean:53:8: declaration uses `sorry`
-warning: Challenge.lean:58:8: declaration uses `sorry`
-warning: Challenge.lean:68:8: declaration uses `sorry`
-warning: Challenge.lean:78:8: declaration uses `sorry`
-warning: Challenge.lean:86:8: declaration uses `sorry`
-warning: Challenge.lean:102:8: declaration uses `sorry`
+warning: Challenge.lean:56:8: declaration uses `sorry`
+warning: Challenge.lean:61:8: declaration uses `sorry`
+warning: Challenge.lean:71:8: declaration uses `sorry`
+warning: Challenge.lean:81:8: declaration uses `sorry`
+warning: Challenge.lean:89:8: declaration uses `sorry`
+warning: Challenge.lean:105:8: declaration uses `sorry`
+warning: Challenge.lean:115:8: declaration uses `sorry`
+warning: Challenge.lean:126:8: declaration uses `sorry`
 Build completed successfully (3389 jobs).
 $ lake env lean -DwarningAsError=true Audit.lean
 'CS.two_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -18,9 +20,12 @@ $ lake env lean -DwarningAsError=true Audit.lean
 'CS.split_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.moved_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.pair_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.balance_sum_capped' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.balance_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.clone_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.shifted_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.correction_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.shifted_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.mem_sets_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.mem_sets_two' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -28,6 +33,7 @@ $ lake env lean -DwarningAsError=true Audit.lean
 'CS.Q_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.cap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.cap_multi_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.joint_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.delete_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.edit_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -40,13 +46,20 @@ $ lake env lean -DwarningAsError=true Audit.lean
 'CS.edge_turan_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.edge_z_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.edge_z_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.balance_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.edits_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.edits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.bipartite_edit_product' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.edit_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.Z_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.choose_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.phi_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.gap_large' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.labelled_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.score_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.edges_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.many_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.many_score' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.multi_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.sum_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.sum_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -61,7 +74,9 @@ $ lake env lean -DwarningAsError=true Audit.lean
 'CS.m_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.upper_score' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.turan_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.optimal_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.multi_Z_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.profile_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.bipartite_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.sharpness' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.parts_two' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -69,17 +84,26 @@ $ lake env lean -DwarningAsError=true Audit.lean
 'CS.weight_multi_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.score_multi_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.sharp_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.shifted_phi' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.stability_of_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.two_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.two_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.two_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.gap_constant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.lower_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.edge_deficit_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.unique_of_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.whole_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.whole_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.whole_example' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.gap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.optimal_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CS.optimal_stability_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.exact_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CS.exact_stability_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 $ lake env lean -DwarningAsError=true StatementCheck.lean
 'StatementCheck.connected_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StatementCheck.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -87,17 +111,25 @@ $ lake env lean -DwarningAsError=true StatementCheck.lean
 'StatementCheck.triple_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StatementCheck.stronger_triplet' depends on axioms: [propext, Classical.choice, Quot.sound]
 'StatementCheck.hundred' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lake env lean -DwarningAsError=true tests/Profile200.lean
+'Profile200.tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profile200.profile_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profile200.previous_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profile200.example_200' depends on axioms: [propext, Classical.choice, Quot.sound]
 $ lake env lean -DwarningAsError=true --run Replay.lean
-Project modules: 25. Distinct declarations: 357.
+Project modules: 33. Distinct declarations: 470.
 Replaying declarations in a fresh dependency environment...
   OK  CS.two_sum
   OK  CS.balanced_sums
   OK  CS.split_sum
   OK  CS.moved_sum
   OK  CS.pair_drop
+  OK  CS.balance_sum_capped
   OK  CS.balance_sum
   OK  CS.clone_bound
+  OK  CS.shifted_antitone
   OK  CS.correction_antitone
+  OK  CS.shifted_correction
   OK  CS.correction
   OK  CS.mem_sets_iff
   OK  CS.mem_sets_two
@@ -105,6 +137,7 @@ Replaying declarations in a fresh dependency environment...
   OK  CS.Q_two
   OK  CS.cap_le
   OK  CS.cap_multi_eq
+  OK  CS.joint_partition
   OK  CS.deletion
   OK  CS.delete_witness
   OK  CS.edit_witness
@@ -117,13 +150,20 @@ Replaying declarations in a fresh dependency environment...
   OK  CS.edge_turan_lower
   OK  CS.edge_z_exists
   OK  CS.edge_z_bounded
+  OK  CS.balance_energy
+  OK  CS.edits_partition
   OK  CS.edits
+  OK  CS.bipartite_edit_product
   OK  CS.edit_lower
   OK  CS.Z_gap
+  OK  CS.choose_mul
+  OK  CS.phi_gap
   OK  CS.gap_large
   OK  CS.labelled_gap
   OK  CS.score_iso
   OK  CS.edges_iso
+  OK  CS.many_moments
+  OK  CS.many_score
   OK  CS.multi_degree
   OK  CS.sum_part
   OK  CS.sum_multi
@@ -138,7 +178,9 @@ Replaying declarations in a fresh dependency environment...
   OK  CS.m_le
   OK  CS.upper_score
   OK  CS.turan_nonneg
+  OK  CS.optimal_profile
   OK  CS.multi_Z_bound
+  OK  CS.profile_upper
   OK  CS.bipartite_witness
   OK  CS.sharpness
   OK  CS.parts_two
@@ -146,17 +188,26 @@ Replaying declarations in a fresh dependency environment...
   OK  CS.weight_multi_two
   OK  CS.score_multi_two
   OK  CS.sharp_stability
+  OK  CS.shifted_phi
   OK  CS.stability_of_gap
+  OK  CS.two_lower
+  OK  CS.two_upper
+  OK  CS.two_deficit
   OK  CS.gap_constant_pos
   OK  CS.lower_transfer
   OK  CS.edge_deficit_pos
   OK  CS.unique_of_lower
+  OK  CS.whole_moment
+  OK  CS.whole_score
+  OK  CS.whole_example
   OK  CS.admissible
   OK  CS.gap_bound
   OK  CS.maximum
   OK  CS.optimal_constant
   OK  CS.stability
   OK  CS.optimal_stability_order
+  OK  CS.exact_stability
+  OK  CS.exact_stability_sharp
 Kernel replay passed.
 $ g++ -std=c++17 -O3 -Wall -Wextra -Werror tests/exhaustive.cpp -o <temporary-directory>/exhaustive
 $ <temporary-directory>/exhaustive
@@ -182,5 +233,6 @@ Gap approx 14.72042364
 PASS 15 winners, 60 runners-up and 27551 other eligible graphs
 $ python3 tests/algebra.py
 PASS symbolic differences, square decompositions, cubic transfer and both limits
-PASS midpoint, monotonicity and discrete convexity for all orders 3..100
+PASS scaled score identity, edit costs, cutoff estimates and leading coefficient
+PASS midpoint and both centre checks for monotonicity and convexity at orders 3..100
 All requested verification steps passed.

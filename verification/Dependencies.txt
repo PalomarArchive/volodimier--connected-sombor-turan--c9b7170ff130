@@ -1,5 +1,5 @@
 Toolchain v4.37.0, matching Mathlib revision b19a33db3379b26e9dd8e640ee93c4f0548fca0a
-Comparator configuration accepted with 6 targets.
+Comparator configuration accepted with 8 targets.
 mathlib b19a33db3379b26e9dd8e640ee93c4f0548fca0a
 plausible a8bf4891aaf66ddc65658bd750547a9bf92d24e9
 LeanSearchClient bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c
@@ -9,7 +9,7 @@ aesop ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2
 Qq 18f91fdfbd847b5caa9f53cab0431d61a070bb7e
 batteries 18769424d1fbdc9c879be31a1c59d2f3aa5622b1
 Cli 34f029c3662d55f9d83b8231c636030769aaa555
-Lean module headers checked: 29
+Lean module headers checked: 38
 Direct specification imports: Mathlib.Analysis.Real.Sqrt, Mathlib.Combinatorics.SimpleGraph.Acyclic, Mathlib.Combinatorics.SimpleGraph.Extremal.Turan
 No challenge import by proof or test modules. No dependency shadows the project roots.
 Transitive specification dependencies: 3429

@@ -83,9 +83,11 @@ lemma pair_drop {x y : ℕ} (h : y + 2 ≤ x) :
   rw [show y + 2 + z - 1 = y + 1 + z by omega]
   nlinarith
 
-theorem balance_sum {n r : ℕ} (a b : Fin r → ℕ) (ha : ∑ i, a i = n) (hb : ∑ i, b i = n)
-    (hb' : Balanced b) (φ : ℕ → ℝ)
-    (step : ∀ x y : ℕ, y+2 ≤ x → x+y ≤ n → φ x + φ y ≤ φ (x-1) + φ (y+1)) :
+/-- Balancing never increases the sum of the two largest parts. It suffices to
+check the step inequality on pairs whose sum is below the original cap. -/
+theorem balance_sum_capped {n r : ℕ} (a b : Fin r → ℕ) (ha : ∑ i, a i = n) (hb : ∑ i, b i = n)
+    (hb' : Balanced b) {B : ℕ} (hB : ∀ i j, i ≠ j → a i + a j ≤ B) (φ : ℕ → ℝ)
+    (step : ∀ x y : ℕ, y+2 ≤ x → x+y ≤ B → φ x + φ y ≤ φ (x-1) + φ (y+1)) :
     ∑ i, φ (a i) ≤ ∑ i, φ (b i) := by
   suffices ∀ t : ℕ, (∑ i, (a i)^2) < t → ∑ i, φ (a i) ≤ ∑ i, φ (b i) from
     this _ (Nat.lt_succ_self _)
@@ -100,11 +102,30 @@ theorem balance_sum {n r : ℕ} (a b : Fin r → ℕ) (ha : ∑ i, a i = n) (hb 
     obtain ⟨j, hj⟩ := not_forall.mp hi
     have hij : i ≠ j := by intro h; rw [h] at hj; omega
     have hxy : a j + 2 ≤ a i := by omega
-    have hsum : a i + a j ≤ n := by
-      rw [← ha]
-      calc
-        _ = ∑ k ∈ {i,j}, a k := (sum_pair hij).symm
-        _ ≤ _ := sum_le_sum_of_subset (subset_univ _)
+    have hp : ∀ k l, k ≠ l → moved a i j k + moved a i j l ≤ B := by
+      intro k l hkl
+      have h := hB k l hkl
+      have h' := hB i j hij
+      by_cases hkj : k = j
+      · subst k
+        by_cases hli : l = i
+        · subst l; simp only [moved, ↓reduceIte, ite_eq_right hij.symm]; omega
+        have hlj := hkl.symm
+        have hl := hB i l (Ne.symm hli)
+        simp only [moved, ↓reduceIte, ite_eq_right hij.symm, ite_eq_right hli, ite_eq_right hlj]
+        omega
+      by_cases hlj : l = j
+      · subst l
+        by_cases hki : k = i
+        · subst k; simp only [moved, ↓reduceIte, ite_eq_right hij.symm]; omega
+        have hk := hB k i hki
+        simp only [moved, ↓reduceIte, ite_eq_right hij.symm, ite_eq_right hki, ite_eq_right hkj]
+        omega
+      have dec (k : Fin r) (hk : k ≠ j) : moved a i j k ≤ a k := by
+        by_cases he : k = i
+        · subst k; simp [moved]
+        simp [moved, he, hk]
+      exact (Nat.add_le_add (dec k hkj) (dec l hlj)).trans h
     have htotal : ∑ k, moved a i j k = n := by
       rw [moved_sum a hij (fun k => k), ← ha, split_sum a hij (fun k => k)]
       omega
@@ -112,7 +133,19 @@ theorem balance_sum {n r : ℕ} (a b : Fin r → ℕ) (ha : ∑ i, a i = n) (hb 
       refine lt_of_lt_of_le ?_ (Nat.lt_succ_iff.mp ht)
       rw [moved_sum a hij (fun k => k^2), split_sum a hij (fun k => k^2)]
       exact add_lt_add_left (pair_drop hxy) _
-    apply le_trans _ (ih _ htotal hdrop)
+    apply le_trans _ (ih _ htotal hp hdrop)
     rw [moved_sum a hij φ, split_sum a hij φ]
-    exact add_le_add_left (step _ _ hxy hsum) _
+    exact add_le_add_left (step _ _ hxy (hB i j hij)) _
+
+theorem balance_sum {n r : ℕ} (a b : Fin r → ℕ) (ha : ∑ i, a i = n) (hb : ∑ i, b i = n)
+    (hb' : Balanced b) (φ : ℕ → ℝ)
+    (step : ∀ x y : ℕ, y+2 ≤ x → x+y ≤ n → φ x + φ y ≤ φ (x-1) + φ (y+1)) :
+    ∑ i, φ (a i) ≤ ∑ i, φ (b i) := by
+  apply balance_sum_capped a b ha hb hb' (B := n) _ φ step
+  intro i j hij
+  rw [← ha]
+  calc
+    _ = ∑ k ∈ {i,j}, a k := (sum_pair hij).symm
+    _ ≤ _ := sum_le_sum_of_subset (subset_univ _)
+
 end CS

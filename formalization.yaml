@@ -16,6 +16,12 @@ project:
     edge edits give a copy of B, hence at most (6ε + 2√(ε/r)) n² edits suffice.
     For arbitrarily small positive ε, examples with k = r = 2 require at least
     √ε n² / 4 edits to every balanced copy.
+    For 0 ≤ ε ≤ 1/10000 put R = √(2ε−ε²)/2. Under the same score hypothesis
+    some copy of B differs from G on at most R(1−R)n² unordered pairs.
+    At each such ε and for every C < R(1−R) and every order threshold M,
+    there exists a triangle-free example with n ≥ max(3,M) and k = n meeting
+    the score hypothesis for r = 2 and differing from every balanced copy
+    on strictly more than Cn² pairs.
   authors: [volodimier]
   responsible_maintainers: [volodimier]
   license: MIT
@@ -32,11 +38,11 @@ sources:
     authors: [volodimier]
     type: original-proof
     relationship: other
-    location: paper/main.pdf, pp. 1–5
+    location: paper/main.pdf, pp. 1–9
     note: >-
       The argument for connected induced sets of arbitrary size was developed
       in this project with AI. This note presents the all-k score theorem
-      and its proof together with the Lean formalization. It extends the
+      and the sharp uniform stability theorem with their Lean proofs. It extends the
       earlier triplet theorem and adapts the partition arguments credited below.
       No priority claim is made for the invariant, its special cases or the theorem.
   - title: A quantitative Turán theorem for the triplet Sombor index
@@ -74,7 +80,7 @@ sources:
     id: https://doi.org/10.1016/j.jctb.2015.05.001
     type: paper
     relationship: background
-    location: Theorem 1 and its proof
+    location: Theorem 2 and Corollary 3 in the journal version
     note: >-
       The partition argument bounds the cost of deleting internal edges.
       We then rebalance on the same vertex set to bound edits to a Turán copy.
@@ -103,7 +109,17 @@ sources:
     type: paper
     relationship: background
     location: Introduction and classical deletion stability
-    note: The effect of unequal part sizes on the edit distance is already known for edge deficits.
+    note: Distance to an r-partite subgraph can be smaller than distance to the balanced graph.
+  - title: Stability results for graphs with a critical edge
+    authors: [Alexander Roberts, Alex Scott]
+    id: https://doi.org/10.1016/j.ejc.2018.07.004
+    type: paper
+    relationship: background
+    location: Theorem 1.2 and the following example
+    note: >-
+      For a fixed forbidden graph with a critical edge, an edge deficit
+      t = o(n²) gives O(n√t) edits to a balanced copy. Shifting vertices
+      between parts shows this order is necessary.
 
 related_formalizations:
   - id: https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b
@@ -126,8 +142,8 @@ related_formalizations:
 
 status:
   scope: >-
-    The six submitted statements have complete proofs in Solution. The
-    counts exclude six intentional theorem placeholders in the separate
+    The eight selected statements have complete proofs in Solution. The
+    counts exclude eight intentional theorem placeholders in the separate
     Challenge specification, which imports only Mathlib. The solution uses
     Mathlib's Turán theorem including its equality case.
   sorry_count: 0
@@ -146,10 +162,13 @@ automation:
       prompting_notes: >-
         The maintainer requested an extension of the triplet project to
         connected sets of arbitrary size with uniqueness, the optimal
-        universal constant, stability and verification.
+        universal constant and stability, followed by the sharp edit bound
+        at each small score tolerance and verification.
   notes: >-
     Vova Osmuk (volodimier) directed the project and maintains the repository.
     AI generated the mathematical argument, Lean proofs, tests and exposition.
+    A Claude review of the earlier version explored fixed fractional
+    bipartite imbalances and motivated the sharp stability question.
 
 fidelity:
   divergences: >-
@@ -157,17 +176,22 @@ fidelity:
     contributes once. The general gap and equality claims apply to arbitrary
     finite vertex types. Stability and sharpness use labelled graphs on Fin n
     so edits compare graphs on one vertex set. The sharp coefficient is uniform
-    across k and r. The square-root order is necessary, with no assertion of an
-    optimal edit prefactor. No classification of general runners-up is claimed.
+    across n, k and r. For each ε in [0,1/10000], the two exact stability
+    statements give an upper bound and examples excluding every smaller
+    uniform coefficient at arbitrarily large orders. This is a supremum
+    across the family. Individual fixed sizes may allow stronger bounds.
+    No maximal tolerance interval or general runner-up classification is claimed.
 
 review:
   status: agent-reviewed
   reviewers: [OpenAI Codex]
   notes: >-
-    Page 6 of the paper maps the six results to Lean. StatementCheck.lean
+    Page 7 of the paper maps the eight results to Lean. StatementCheck.lean
     checks the k = 2 and k = 3 interpretations, the improvement over the
-    earlier triplet estimate and a numerical stability implication. The
-    six-vertex ranking is a separate finite computation. The local checks
+    earlier triplet estimate and a numerical stability implication.
+    tests/Profile200.lean checks both edit bounds and the exact minimum
+    distance in the 200-vertex example on page 6. The six-vertex ranking
+    is a separate finite computation. The local checks
     cover the solution and the statement comparison. No human peer review
     or hosted verification is claimed.
 
@@ -196,5 +220,13 @@ alignment:
       status: proved
     - source: "Paper, p. 5, square-root lower bound for arbitrarily small tolerances"
       lean: CS.optimal_stability_order
+      module: Solution
+      status: proved
+    - source: "Paper, pp. 6–9, exact uniform edit bound for relative loss at most 1/10000"
+      lean: CS.exact_stability
+      module: Solution
+      status: proved
+    - source: "Paper, p. 6, sharpness at each tolerance for arbitrarily large orders"
+      lean: CS.exact_stability_sharp
       module: Solution
       status: proved

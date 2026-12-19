@@ -10,7 +10,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 TARGETS = {"CS.admissible", "CS.gap_bound", "CS.maximum", "CS.optimal_constant",
-           "CS.stability", "CS.optimal_stability_order"}
+           "CS.stability", "CS.optimal_stability_order", "CS.exact_stability",
+           "CS.exact_stability_sharp"}
 
 
 def require(ok, message):
@@ -35,7 +36,7 @@ def theorems(path, namespace="CS"):
 def preflight():
     conf = json.loads((ROOT / "comparator.json").read_text())
     require(conf["challenge_module"] == "Challenge" and conf["solution_module"] == "Solution"
-            and set(conf["theorem_names"]) == TARGETS and len(conf["theorem_names"]) == 6
+            and set(conf["theorem_names"]) == TARGETS and len(conf["theorem_names"]) == len(TARGETS)
             and not conf["definition_names"] and set(conf["permitted_axioms"]) == STANDARD,
             "Unexpected Comparator configuration")
     challenge = ROOT / "Challenge.lean"
@@ -44,17 +45,17 @@ def preflight():
     imports = re.findall(r"^(?:public )?import (\S+)", challenge.read_text(), re.M)
     require(imports and all(m.startswith("Mathlib.") for m in imports),
             "Challenge imports an unexpected module")
-    sources = [*ROOT.glob("*.lean"), *ROOT.glob("Connected/*.lean")]
+    sources = [*ROOT.glob("*.lean"), *ROOT.glob("Connected/*.lean"), *ROOT.glob("tests/*.lean")]
     for path in sources:
         if path == challenge:
-            require(len(re.findall(r"\bsorry\b", path.read_text())) == 6,
+            require(len(re.findall(r"\bsorry\b", path.read_text())) == len(TARGETS),
                     "Unexpected number of specification holes")
             continue
         require(not re.search(r"\b(sorry|sorryAx|admit|native_decide|axiom|unsafe|implemented_by)\b",
                               path.read_text()), "Unexpected proof shortcut in " + path.name)
     proofs = [solution, *sorted(ROOT.glob("Connected/*.lean"))]
     public = set().union(*(theorems(path) for path in proofs))
-    print(f"Checked {len(sources)} Lean files, {len(public)} public results and 6 targets.")
+    print(f"Checked {len(sources)} Lean files, {len(public)} public results and {len(TARGETS)} targets.")
     return public
 
 
@@ -83,6 +84,7 @@ def main():
     run("lake", "build", "Challenge")
     audit("Audit.lean", public)
     audit("StatementCheck.lean", theorems(ROOT / "StatementCheck.lean", "StatementCheck"))
+    audit("tests/Profile200.lean", theorems(ROOT / "tests/Profile200.lean", "Profile200"))
     output = run("lake", "env", "lean", "-DwarningAsError=true", "--run", "Replay.lean")
     require("Kernel replay passed." in output and
             set(re.findall(r"OK  (CS\.\w+)", output)) == public, "Incomplete replay")

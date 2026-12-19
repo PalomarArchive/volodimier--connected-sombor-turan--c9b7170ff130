@@ -7,7 +7,9 @@
     "CS.maximum",
     "CS.optimal_constant",
     "CS.stability",
-    "CS.optimal_stability_order"
+    "CS.optimal_stability_order",
+    "CS.exact_stability",
+    "CS.exact_stability_sharp"
   ],
   "definition_names": [],
   "permitted_axioms": [

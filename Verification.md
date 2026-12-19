@@ -2,25 +2,25 @@
 
 **19 December 2026** · Lean 4.37.0 · Mathlib 4.37.0 · Linux x86-64
 
-The six selected theorems passed Comparator, including its type comparison, axiom checks and all six kernel checks. This is a local verification record. No hosted Palomar verification, editorial review or registration of this project is claimed.
+The eight selected theorems passed Comparator, including its type comparison, axiom checks and all six kernel checks. This is a local verification record. No hosted Palomar verification, editorial review or registration of this project is claimed.
 
 ## Results
 
 | Check | Outcome |
 |---|---|
 | Pinned dependencies | All nine Git revisions matched the manifest, with clean dependency checkouts |
-| Source audit | All 29 Lean module headers checked. All 1,681 external sources outside the Lean distribution in the specification import graph matched their pinned Git blobs |
+| Source audit | All 38 Lean module headers checked. All 1,681 external sources outside the Lean distribution in the specification import graph matched their pinned Git blobs |
 | Build | All proof modules compiled with warnings treated as errors |
-| Challenge | Six intentional statement placeholders in an independent Mathlib-only specification |
+| Challenge | Eight intentional statement placeholders in an independent Mathlib-only specification |
 | Solution | Complete proofs, no placeholders, no dependency on Challenge |
-| Axiom audit | 67 public proof results and 6 supplementary statements, only propext, Classical.choice and Quot.sound |
-| Kernel replay | 357 project declarations across 25 modules replayed in a fresh dependency environment |
-| Comparator | All six theorem statements matched, including a repeat from a fresh project build |
+| Axiom audit | 89 public proof results and 10 supplementary statements, only propext, Classical.choice and Quot.sound |
+| Kernel replay | 470 project declarations across 33 modules replayed in a fresh dependency environment |
+| Comparator | All eight theorem statements matched, including a repeat from a fresh project build |
 | Checkers | Lean default, Lean paranoid, lean4lean, NanoDa, con-leche and con-ron all accepted the solution |
-| Full Lake check | All six checkers passed on the default project and its imported environment, with 285,292 declaration records reported by con-ron and con-leche |
+| Full Lake check | All six checkers passed on the default project and its imported environment, with 285,405 declaration records reported by con-ron and con-leche |
 | Score enumeration | 2,131,016 labelled graphs on 3–7 vertices, 60,515,692 eligible graph and parameter combinations |
 | Structural enumeration | 10,109,098 eligible graph and clique-limit pairs, including 19 bipartite sharpness examples |
-| Supplementary tests | Six-vertex ranking, algebraic identities, limits, and discrete bounds through order 100 passed |
+| Supplementary tests | The 200-vertex example, six-vertex ranking, algebraic identities, limits, and discrete bounds through order 100 passed |
 
 [Build, audit, replay and test log](verification/Checks.txt) · [Comparator JSON](verification/Comparator.json) · [Control outcomes](verification/Controls.json) · [Dependency audit](verification/Dependencies.txt)
 
@@ -30,11 +30,13 @@ The comparison targets are listed in [comparator.json](comparator.json). Compara
 
 [StatementCheck.lean](StatementCheck.lean) separately proves the direct induced-set sum, the edge-set formula at size two and the exact triplet definition at size three. It derives the factor of four per unit of edge deficit and the example on 100 vertices. The statement of the earlier triplet index is copied from the linked revision for comparison. No earlier proof is needed as an assumption.
 
-The formalization proves the claims for all the indicated integer parameters. The C++ programs check small instances independently. The score test uses outward-rounded integer bounds at scale $10^{12}$. The structural test enumerates partitions and compares integer counts of internal and differing edges. The supplementary Python checks are outside the Lean dependency graph.
+[Profile200.lean](tests/Profile200.lean) checks the tolerance, the two numerical bounds and the 200-vertex example without invoking the new general stability theorem. It proves that the 99–101 split has one fewer edge than the 100–100 split and that the minimum edit distance is exactly 199. The earlier estimate based only on the relative score loss allows 412 whole edits at this tolerance.
+
+The formalization proves the claims for all the indicated integer parameters. The C++ programs check small instances independently. The score test uses outward-rounded integer bounds at scale $10^{12}$. The structural test enumerates partitions and compares integer counts of internal and differing edges. The small graph enumerations test the earlier gap and structural bounds. Within the new tolerance range, a positive deficit requires at least 72 vertices. The supplementary Python checks are outside the Lean dependency graph.
 
 ## Checking the complete environment
 
-The [full Lake check](verification/LakeCheck.json) also exported declarations provided by Lean itself. NanoDa reported skipping the unused built-in **sorryAx** declared in Init/Prelude.lean. Lake reported exactly the three standard axioms used. The separate export restricted to the 73 results and their dependencies contains no **sorryAx** record or reference. These checks are independent of the deliberate placeholders in the separate Challenge target.
+The [full Lake check](verification/LakeCheck.json) also exported declarations provided by Lean itself. NanoDa reported skipping the unused built-in **sorryAx** declared in Init/Prelude.lean. Lake reported exactly the three standard axioms used. The separate export restricted to the 99 results and their dependencies contains no **sorryAx** record or reference. These checks are independent of the deliberate placeholders in the separate Challenge target.
 
 ## Sandbox and controls
 
@@ -46,21 +48,23 @@ The Lean release commit was 8ace68f13a4e75a6379035dc8cb6366221ca8c1d. Mathlib wa
 
 ## Repeating the extended proof check
 
-The full project build and Comparator use the commands in the README. An additional check deliberately selects every one of the 67 public results and all six tests from StatementCheck.lean, together with the primitive constants required by Lean 4.37. The export can be reproduced after building the project. Run the following in the project directory on Linux.
+The full project build and Comparator use the commands in the README. An additional check deliberately selects every one of the 89 public results, the six tests in StatementCheck.lean and the four in tests/Profile200.lean, together with four quotient primitives. The export can be reproduced after building the project. Run the following in the project directory on Linux.
 
 ~~~sh
+mkdir -p .lake/build/lib/lean/tests
 lake env lean -DwarningAsError=true -o .lake/build/lib/lean/StatementCheck.olean StatementCheck.lean
-lake env leanexport StatementCheck -- $(cat verification/targets.txt) > AllResults.ndjson
+lake env lean -DwarningAsError=true -o .lake/build/lib/lean/tests/Profile200.olean tests/Profile200.lean
+lake env leanexport StatementCheck tests.Profile200 -- $(cat verification/targets.txt) > AllResults.ndjson
 lake check --from-export AllResults.ndjson --paranoid
 ~~~
 
-[All six checkers accepted the extended export](verification/AllResults.json). The export is generated locally and omitted from the source distribution. The recorded export contained 17,328 declaration records, including exactly the three standard axioms. The selection is listed in [targets.txt](verification/targets.txt).
+[All six checkers accepted the extended export](verification/AllResults.json). The export is generated locally and omitted from the source distribution. The recorded export contained 17,544 declaration records, including exactly the three standard axioms. All 99 selected theorem names were found in that export. The selection is listed in [targets.txt](verification/targets.txt).
 
 ## Release checks
 
-The paper and submission metadata were added after the Lean proofs were checked. The Lean files, toolchain, Lake configuration, dependency manifest and Comparator configuration are unchanged from the full-environment run. A repeat of the build, axiom checks, kernel replay, finite and symbolic tests, transitive source audit and six-target Comparator run passed with those inputs.
+The proof files, specification, toolchain, Lake configuration, dependency manifest and Comparator configuration match the inputs to the fresh eight-target Comparator run. The extended export also includes the two supplementary test modules. The log uses a generic temporary directory and Python executable name for portability.
 
-The submission metadata passed [formalization.yaml v0.4](https://github.com/mathlib-initiative/formalization.yaml/blob/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json) and the metadata parser in [PalomarSubmission](https://github.com/PalomarRegistry/PalomarSubmission/tree/376657d4d8127a301358b3f10bbcf535307ef954). Its source checks accepted all 29 Lean files. The theorem list agrees with the alignment table in [formalization.yaml](formalization.yaml) and the six declarations printed on page 6 of the [paper](paper/main.pdf). The root license is unchanged from the initial MIT-licensed commit.
+The submission metadata passed [formalization.yaml v0.4](https://github.com/mathlib-initiative/formalization.yaml/blob/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json) and the metadata parser in [PalomarSubmission](https://github.com/PalomarRegistry/PalomarSubmission/tree/376657d4d8127a301358b3f10bbcf535307ef954). Its source checks accepted all 38 Lean files. The theorem list agrees with the alignment table in [formalization.yaml](formalization.yaml) and the eight declarations printed on page 7 of the [paper](paper/main.pdf). The root license is unchanged from the initial MIT-licensed commit.
 
 For a fresh checkout, use the following command before rebuilding the paper or editing any tracked files. It verifies all tracked files except the checksum list itself.
 

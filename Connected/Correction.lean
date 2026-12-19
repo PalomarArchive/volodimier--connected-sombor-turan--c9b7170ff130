@@ -10,6 +10,10 @@ public import Connected.Balance
 Increasing the degrees can only reduce the correction. In a complete
 multipartite graph each part contributes a convex function of its size,
 so balancing the parts reduces it further.
+
+We prove the estimates for centres slightly below the midpoint as well.
+The stronger hypotheses in the original lemmas remain convenient for the
+uniform score gap, while the shifted bound is used for sharp stability.
 -/
 
 noncomputable section
@@ -35,15 +39,15 @@ private theorem choose_next_le (j i : ℕ) {u : ℕ} (hu : u ≤ i + 1) :
     mul_nonneg (Nat.cast_nonneg (α := ℝ) i) (Nat.cast_nonneg (α := ℝ) (j.choose i))]
 
 private theorem correction_step {n i d : ℕ} (hi : 1 ≤ i) {L : ℝ}
-    (hL : (n : ℝ)^2 / 4 ≤ L) (hd : d + 1 < n) :
+    (hL : 49/200 * (n : ℝ)^2 ≤ L) (hd : d + 1 < n) :
     b n (i + 2) L (d + 1) ≤ b n (i + 2) L d := by
   let j := n - 1 - (d + 1)
-  have hj : (j : ℝ) + ((d : ℝ) + 1) ≤ n := by
-    exact_mod_cast (show j + (d+1) ≤ n by unfold j; omega)
+  have hj : (j : ℝ) + ((d : ℝ) + 2) ≤ n := by
+    exact_mod_cast (show j + (d+2) ≤ n by unfold j; omega)
   have hj' : (d + 1 : ℝ) * j ≤ (d : ℝ)^2 + L := by
-    nlinarith only [hL, sq_nonneg (n - 2 * (d + 1 : ℝ) : ℝ),
-      mul_le_mul_of_nonneg_left hj (show 0 ≤ (d + 1 : ℝ) by positivity),
-      sq_nonneg (d : ℝ)]
+    linarith only [hL, sq_nonneg (4 * (d + 1 : ℝ) - (n + 1 : ℝ)),
+      sq_nonneg ((n : ℝ) - 2), sq_nonneg (n : ℝ),
+      mul_le_mul_of_nonneg_left hj (show 0 ≤ (d + 1 : ℝ) by positivity)]
   have he : (2 * (d : ℝ) + 1) * (j.choose (i+1) : ℝ) ≤
       ((d : ℝ)^2 + L) * (j.choose i : ℝ) := by
     have hc := choose_next_le j i (u := 2) (by omega)
@@ -59,8 +63,8 @@ private theorem correction_step {n i d : ℕ} (hi : 1 ≤ i) {L : ℝ}
   linarith only [he]
 
 /-- Monotonicity of the correction in the degree on its full graph-theoretic range. -/
-theorem correction_antitone {n k d D : ℕ} (hk : 3 ≤ k) {L : ℝ}
-    (hL : (n : ℝ)^2 / 4 ≤ L) (hd : d ≤ D) (hD : D < n) :
+theorem shifted_antitone {n k d D : ℕ} (hk : 3 ≤ k) {L : ℝ}
+    (hL : 49/200 * (n : ℝ)^2 ≤ L) (hd : d ≤ D) (hD : D < n) :
     b n k L D ≤ b n k L d := by
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ k by omega)
   have hi : 1 ≤ i := by omega
@@ -68,16 +72,22 @@ theorem correction_antitone {n k d D : ℕ} (hk : 3 ≤ k) {L : ℝ}
   | refl => exact le_rfl
   | step _ ih => exact (correction_step hi hL hD).trans (ih (by omega))
 
+/-- The midpoint condition implies the relaxed monotonicity bound. -/
+theorem correction_antitone {n k d D : ℕ} (hk : 3 ≤ k) {L : ℝ}
+    (hL : (n : ℝ)^2 / 4 ≤ L) (hd : d ≤ D) (hD : D < n) :
+    b n k L D ≤ b n k L d := by
+  exact shifted_antitone hk (by linarith only [hL, sq_nonneg (n : ℝ)]) hd hD
+
 /-- The nonnegative second difference in the case of triples, where the
 positive contribution from the final binomial term is needed. -/
 private theorem correction_three {p L : ℝ} (j : ℕ) (hp : 0 ≤ p)
-    (hL : (p + j + 2)^2 / 4 ≤ L) :
+    (hL : 49/200 * (p + j + 2)^2 ≤ L) :
     0 ≤ (p^2 + L) * (j.choose 1 : ℝ) -
         (4*p + 2) * (j.choose 2 : ℝ) + 2 * (j.choose 3 : ℝ) := by
   have h : 0 ≤ p^2 + L - (2*p + 1) * ((j : ℝ) - 1) +
       ((j : ℝ) - 1) * ((j : ℝ) - 2) / 3 := by
-    linarith only [hL, hp, sq_nonneg (p - 3*(j : ℝ)/5),
-      sq_nonneg ((j : ℝ) - 15/4)]
+    linarith only [hL, hp, sq_nonneg (p - 61*(j : ℝ)/100),
+      sq_nonneg ((j : ℝ) - 9/2), sq_nonneg p, sq_nonneg (j : ℝ)]
   have h1 := choose_next j 1
   have h2 := choose_next j 2
   norm_num only [Nat.cast_one, Nat.cast_ofNat, Nat.reduceAdd] at h1 h2
@@ -85,14 +95,14 @@ private theorem correction_three {p L : ℝ} (j : ℕ) (hp : 0 ≤ p)
   linear_combination ((2*p + 1) - ((j : ℝ) - 2)/3) * h1 - 2/3 * h2
 
 private theorem correction_poly {p L : ℝ} (j i : ℕ) (hi : 1 ≤ i) (hp : 0 ≤ p)
-    (hL : (p + j + 2)^2 / 4 ≤ L) :
+    (hL : 49/200 * (p + j + 2)^2 ≤ L) :
     0 ≤ (p^2 + L) * (j.choose i : ℝ) -
         (4*p + 2) * (j.choose (i+1) : ℝ) + 2 * (j.choose (i+2) : ℝ) := by
   by_cases he : i = 1
   · subst i
     exact correction_three j hp hL
   have h : (4*p + 2) * (j : ℝ) ≤ 3 * (p^2 + L) := by
-    linarith only [hL, hp, sq_nonneg (p - (j : ℝ)/3), sq_nonneg (j : ℝ),
+    linarith only [hL, hp, sq_nonneg (p - 3*(j : ℝ)/8), sq_nonneg p, sq_nonneg (j : ℝ),
       Nat.cast_nonneg (α := ℝ) j]
   have hc := choose_next_le j i (u := 3) (by omega)
   norm_num at hc
@@ -105,7 +115,7 @@ private def corrPart (n k : ℕ) (L : ℝ) (a : ℕ) : ℝ :=
 
 /-- The first differences of a part contribution are nondecreasing. -/
 private theorem corrPart_convex {n k : ℕ} (hk : 3 ≤ k) {L : ℝ}
-    (hL : (n : ℝ)^2 / 4 ≤ L) (j : ℕ) (hj : j+2 ≤ n) :
+    (hL : 49/200 * (n : ℝ)^2 ≤ L) (j : ℕ) (hj : j+2 ≤ n) :
     corrPart n k L (j+1) - corrPart n k L j ≤
       corrPart n k L (j+2) - corrPart n k L (j+1) := by
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ k by omega)
@@ -124,7 +134,7 @@ private theorem corrPart_convex {n k : ℕ} (hk : 3 ≤ k) {L : ℝ}
   linarith only [he]
 
 private theorem corrPart_transfer {n k : ℕ} (hk : 3 ≤ k) {L : ℝ}
-    (hL : (n : ℝ)^2 / 4 ≤ L) (x y : ℕ) (hxy : y+2 ≤ x) (h : x+y ≤ n) :
+    (hL : 49/200 * (n : ℝ)^2 ≤ L) (x y : ℕ) (hxy : y+2 ≤ x) (h : x+y ≤ n) :
     -corrPart n k L x + -corrPart n k L y ≤
       -corrPart n k L (x-1) + -corrPart n k L (y+1) := by
   have monotone (z : ℕ) (hz : y ≤ z) (hz' : z+1 ≤ n) :
@@ -162,8 +172,8 @@ private theorem corrPart_sum {V : Type} [Fintype V] {k r : ℕ} (hk : 3 ≤ k) (
 
 /-- Among all clique-free competitors admitting a degree-dominating coloring
 `c`, every balanced coloring `d` minimizes the correction in the incidence bound. -/
-theorem correction {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    {r k : ℕ} (hk : 3 ≤ k) (L : ℝ) (hL : (Fintype.card V : ℝ)^2/4 ≤ L)
+theorem shifted_correction {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {r k : ℕ} (hk : 3 ≤ k) (L : ℝ) (hL : 49/200 * (Fintype.card V : ℝ)^2 ≤ L)
     (c : V → Fin r) (hc : ∀ v, G.degree v ≤ (multi c).degree v)
     (d : V → Fin r) (hd : Balanced (part d)) :
     (∑ v, b (Fintype.card V) k L ((multi d).degree v)) ≤
@@ -176,6 +186,15 @@ theorem correction {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Ad
         (fun a => -corrPart (Fintype.card V) k L a) (corrPart_transfer hk hL)
       simpa only [sum_neg_distrib, neg_le_neg_iff] using h
     _ ≤ _ := sum_le_sum fun v _ =>
-      correction_antitone hk hL (hc v) ((multi c).degree_lt_card_verts v)
+      shifted_antitone hk hL (hc v) ((multi c).degree_lt_card_verts v)
+
+/-- Balanced correction bound for the original midpoint hypothesis. -/
+theorem correction {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {r k : ℕ} (hk : 3 ≤ k) (L : ℝ) (hL : (Fintype.card V : ℝ)^2/4 ≤ L)
+    (c : V → Fin r) (hc : ∀ v, G.degree v ≤ (multi c).degree v)
+    (d : V → Fin r) (hd : Balanced (part d)) :
+    (∑ v, b (Fintype.card V) k L ((multi d).degree v)) ≤
+      ∑ v, b (Fintype.card V) k L (G.degree v) := by
+  exact shifted_correction G hk L (by linarith only [hL, sq_nonneg (Fintype.card V : ℝ)]) c hc d hd
 
 end CS

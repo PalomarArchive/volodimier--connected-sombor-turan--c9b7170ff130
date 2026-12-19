@@ -57,12 +57,17 @@ private theorem rect_full {s t : Finset V} (h : ∀ x ∈ s, ∀ y ∈ t, G.Adj 
 /-- The non-neighbours of a maximum-degree vertex form the next part W.
 Edges within W count twice against its total degree budget. -/
 private theorem deletion_on (k : ℕ) (s : Finset V) (hs : G.CliqueFreeOn s (k + 1 + 1)) :
-    ∃ c : V → Fin (k + 1), rect G s s + rect (G \ multi c) s s ≤ rect (multi c) s s := by
+    ∃ c : V → Fin (k + 1), rect G s s + rect (G \ multi c) s s ≤ rect (multi c) s s ∧
+      ∀ v ∈ s, (s.filter (G.Adj v)).card ≤ (s.filter (fun w => c v ≠ c w)).card := by
   induction k generalizing s with
   | zero =>
-    refine ⟨fun _ => 0, ?_⟩
     have hh : ∀ x ∈ s, ∀ y ∈ s, ¬ G.Adj x y :=
       fun x hx y hy h => (G.cliqueFreeOn_two.mp hs) hx hy h.ne h
+    refine ⟨fun _ => 0, ?_, fun v hv => card_le_card ?_⟩
+    case refine_2 =>
+      intro w hw
+      obtain ⟨hw, hvw⟩ := mem_filter.mp hw
+      exact False.elim (hh v hv w hw hvw)
     rw [rect_zero G hh, rect_zero (G \ _) (s := s) (t := s)
       (fun x hx y hy h => hh x hx y hy (h.1))]
     exact Nat.zero_le _
@@ -73,9 +78,32 @@ private theorem deletion_on (k : ℕ) (s : Finset V) (hs : G.CliqueFreeOn s (k +
       let W := s.filter fun y => ¬ G.Adj x y
       have hu : G.CliqueFreeOn U (k + 1 + 1) :=
         (hs.of_succ G hx).subset G (fun _ hw => mem_filter.mp hw)
-      obtain ⟨c, hc⟩ := ih U hu
+      obtain ⟨c, hc, hdeg⟩ := ih U hu
       let d : V → Fin (k + 1 + 1) := fun v => if G.Adj x v then (c v).succ else 0
-      refine ⟨d, ?_⟩
+      have hdom : ∀ v ∈ s, (s.filter (G.Adj v)).card ≤ (s.filter (fun w => d v ≠ d w)).card := by
+        intro v hv
+        by_cases hxv : G.Adj x v
+        · -- Inside U, use the inductive bound. Outside U, every vertex is now a neighbor.
+          rw [← card_filter_add_card_filter_not (s := s.filter (G.Adj v)) (G.Adj x),
+            ← card_filter_add_card_filter_not (s := s.filter (fun w => d v ≠ d w)) (G.Adj x)]
+          apply Nat.add_le_add
+          · rw [filter_comm (G.Adj v) (G.Adj x), filter_comm (fun w => d v ≠ d w) (G.Adj x)]
+            refine le_trans (hdeg v (mem_filter.mpr ⟨hv, hxv⟩)) (card_le_card ?_)
+            intro w hw
+            obtain ⟨hw, hne⟩ := mem_filter.mp hw
+            have hxw := (mem_filter.mp hw).2
+            exact mem_filter.mpr ⟨hw, by simpa [d, hxv, hxw] using hne⟩
+          · apply card_le_card
+            intro w hw
+            obtain ⟨hw, hxw⟩ := mem_filter.mp hw
+            exact mem_filter.mpr ⟨mem_filter.mpr ⟨(mem_filter.mp hw).1,
+              by simp [d, hxv, hxw]⟩, hxw⟩
+        · -- Outside U, the new degree is at least the old maximum.
+          refine le_trans (hmax v hv) (card_le_card ?_)
+          intro w hw
+          obtain ⟨hw, hxw⟩ := mem_filter.mp hw
+          exact mem_filter.mpr ⟨hw, by simp [d, hxv, hxw, Ne.symm (Fin.succ_ne_zero (c w))]⟩
+      refine ⟨d, ?_, hdom⟩
       have lift : ∀ v ∈ U, d v = (c v).succ :=
         fun _ hv => ite_eq_left (mem_filter.mp hv).2
       have zero : ∀ v ∈ W, d v = 0 :=
@@ -112,13 +140,17 @@ private theorem rect_univ : rect G univ univ = 2 * G.edgeFinset.card := by
 
 /-- Deleting all edges lying inside the chosen parts costs no more than
 the edge deficit relative to the complete graph on those parts. -/
-theorem deletion [DecidableEq V] {r : ℕ} (hr : 0 < r) (hG : G.CliqueFree (r+1)) :
-    ∃ c : V → Fin r, internal G c ≤ edges (multi c) - edges G := by
+theorem joint_partition [DecidableEq V] {r : ℕ} (hr : 0 < r) (hG : G.CliqueFree (r+1)) :
+    ∃ c : V → Fin r, internal G c ≤ edges (multi c) - edges G ∧
+      ∀ v, G.degree v ≤ (multi c).degree v := by
   cases r with
   | zero => omega
   | succ k =>
-    obtain ⟨c, hc⟩ := deletion_on G k univ hG.cliqueFreeOn
-    refine ⟨c, ?_⟩
+    obtain ⟨c, hc, hd⟩ := deletion_on G k univ hG.cliqueFreeOn
+    have hdom (v : V) : G.degree v ≤ (multi c).degree v := by
+      rw [degree, degree, G.neighborFinset_eq_filter, (multi c).neighborFinset_eq_filter]
+      exact hd v (mem_univ v)
+    refine ⟨c, ?_, hdom⟩
     have hs : rect (G \ multi c) univ univ = 2 * #(G.edgeFinset \ (multi c).edgeFinset) := by
       rw [rect_univ (G \ multi c)]
       congr 2
@@ -129,5 +161,10 @@ theorem deletion [DecidableEq V] {r : ℕ} (hr : 0 < r) (hG : G.CliqueFree (r+1)
     rw [le_sub_iff_add_le]
     norm_cast
     omega
+
+theorem deletion [DecidableEq V] {r : ℕ} (hr : 0 < r) (hG : G.CliqueFree (r+1)) :
+    ∃ c : V → Fin r, internal G c ≤ edges (multi c) - edges G := by
+  obtain ⟨c, hc, _⟩ := joint_partition G hr hG
+  exact ⟨c, hc⟩
 
 end CS

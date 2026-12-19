@@ -8,6 +8,8 @@ Suppose no $r+1$ dots may all be connected to one another. Score every connected
 
 For example, forbid four mutually adjacent vertices on six dots. The winning graph has three groups of two and twelve edges. All twenty triples are connected. They score $80\sqrt{3}$ in total. The same graph wins for pairs, four-element sets and every other admissible set size.
 
+**How far can a nearly winning drawing be from the winner?** On 200 dots, split them into groups of 99 and 101 and draw every edge between groups. This drawing has just one edge fewer than the winner. Even after relabelling, it takes exactly 199 edge changes to reach two groups of 100. The [sharp stability theorem](#the-best-uniform-bound-for-small-losses) explains this difference.
+
 ## What Lean proves
 
 Let $n\ge3$, $2\le r\le n$, $2\le k\le n$, and let $G$ be any simple undirected $K_{r+1}$-free graph on $n$ vertices. Disconnected graphs are included. Define
@@ -27,6 +29,8 @@ Each subset contributes once. Write $t=e(B)-e(G)$ for the difference in edge cou
 | Every constant strictly larger than $1/2$ fails on some $k=r=2$ example with $t=1$. | optimal_constant |
 | A nearly optimal graph has a small edge deficit and admits the structural certificates below. | stability |
 | Arbitrarily small positive tolerances can require at least $\sqrt{\varepsilon}\,n^2/4$ edits, even for $k=r=2$. | optimal_stability_order |
+| For every score loss tolerance up to 0.01%, some balanced copy is within the sharper edit bound below. | exact_stability |
+| At each such tolerance, every smaller uniform bound fails at arbitrarily large orders. | exact_stability_sharp |
 
 ### Loss and its sharp universal coefficient
 
@@ -49,15 +53,29 @@ Deleting at most $t$ edges also gives an $r$-colourable spanning subgraph. Lean 
 
 For example, forbid four mutually adjacent dots on 100 vertices. Any score of at least 99.99% of the maximum forces at least 3,332 edges. Deleting at most one edge makes the graph three-colourable. [StatementCheck.lean](StatementCheck.lean) verifies this example with exact arithmetic.
 
+### The best uniform bound for small losses
+
+Suppose $0\le\varepsilon\le 1/10000$ and $F_k(G)\ge (1-\varepsilon)F_k(B)$. Write
+
+$$
+R=\frac{\sqrt{2\varepsilon-\varepsilon^2}}{2}.
+\qquad\text{Then}\qquad
+D(G,B)\le R(1-R)n^2.
+$$
+
+At **each fixed tolerance** in this interval, $R(1-R)$ is the supremum of $D(G,B)/n^2$ over all eligible $n,r,k,G$. To see why, set $r=2$, $n=2m$, $k=n$ and $j=\lfloor nR\rfloor$. The complete bipartite graph with parts $m-j$ and $m+j$ meets the score requirement and needs exactly $j(n-j)$ edits. The normalized distances approach the stated bound as $n$ grows. The interval is sufficient for the proof. The best estimates for individual fixed set sizes and the largest possible interval are separate questions.
+
+In the 200-dot example, take $k=200$. The score ratio is $\sqrt{9999/10000}$, about 99.995%. At that exact loss the earlier relative bound permits 412 whole edits. The new bound gives 199. Moving one dot deletes 99 edges and adds 100. [Profile200.lean](tests/Profile200.lean) checks both estimates and proves that every relabelling requires at least 199 edits. See [pages 6–9 of the paper](paper/main.pdf#page=6) for the general proof.
+
 ## Connection to the earlier projects
 
 For $k=2$ we recover the ordinary Sombor index. For $k=3$ we recover the [registered triplet definition](https://github.com/volodimier/triplet-sombor-turan/blob/4e2a401f8184e5b5beb3772da118f5c361df3f7b/Challenge.lean). The earlier [Palomar entry](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000225&version=1) covers triples. It guarantees a loss of $\sqrt3\,n(n-2)/48$ for a different shape. The guarantee here for triples is $4t$ times that bound. The supplementary Lean checks compare the definitions and prove the factor.
 
-The [literature notes](Literature.md) compare earlier results and explain the limits of the priority search. The ordinary maximum for connected graphs of given clique number is discussed by [Wali and Guji, Theorem 3](https://doi.org/10.3390/axioms13010066). The triple problem is related to [Ding, Zuo and Jahanbani, Conjecture 2](https://doi.org/10.46793/match.98-1.46726). The deletion argument follows [Füredi, Theorem 1](https://arxiv.org/abs/1501.03129).
+The [literature notes](Literature.md) compare earlier results and explain the limits of the priority search. The ordinary maximum for connected graphs of given clique number is discussed by [Wali and Guji, Theorem 3](https://doi.org/10.3390/axioms13010066). The triple problem is related to [Ding, Zuo and Jahanbani, Conjecture 2](https://doi.org/10.46793/match.98-1.46726). The deletion argument follows [Füredi, Theorem 2](https://doi.org/10.1016/j.jctb.2015.05.001). [Roberts and Scott, Theorem 1.2](https://doi.org/10.1016/j.ejc.2018.07.004) obtain the square-root order for edits to a balanced graph starting from an edge deficit.
 
 ## Palomar submission
 
-This repository contains the full Lean development. The [paper](paper/README.md), proofs and [formalization metadata](formalization.yaml) belong to the same snapshot. Use a new result for this all-size theorem. The previous registration concerns triples alone.
+This repository contains the full Lean development. The [paper](paper/README.md), proofs and [formalization metadata](formalization.yaml) belong to the same snapshot. If this all-size result already has a Palomar ID, use that ID for a new version. Otherwise submit a new result. The earlier registration 000225 concerns triples alone.
 
 | Field | Value |
 |---|---|
@@ -78,7 +96,7 @@ lake exe cache get $(sed -n 's/^public import //p' Connected/Basic.lean)
 python3 verify.py --algebra
 ~~~
 
-For the Lean proof alone, run **lake build**. The default targets contain no placeholders. The six intentional placeholders in Challenge.lean belong to the separate specification. Comparator compares those statements to the independently compiled solution.
+For the Lean proof alone, run **lake build**. The default targets contain no placeholders. The eight intentional placeholders in Challenge.lean belong to the separate specification. Comparator compares those statements to the independently compiled solution.
 
 On Linux with a fully functional bubblewrap sandbox, the additional checks are
 
@@ -91,6 +109,6 @@ The [verification record](Verification.md) documents the local sandbox configura
 
 ## Provenance
 
-Vova Osmuk directed this project. OpenAI ChatGPT and Codex generated the argument, formalization, tests and exposition. The MIT-licensed [triplet Turán project](https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b) supplied the starting point for the degree comparison, balanced partitions, admissibility and verification tools. No claim of publication priority or human peer review is made.
+Vova Osmuk directed this project. OpenAI ChatGPT and Codex generated the argument, formalization, tests and exposition. The MIT-licensed [triplet Turán project](https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b) supplied the starting point for the degree comparison, balanced partitions, admissibility and verification tools. A Claude review of the earlier version explored bipartite graphs with a fixed fractional imbalance and prompted the question of sharp stability. No claim of publication priority or human peer review is made.
 
 [MIT license](LICENSE)

@@ -18,13 +18,13 @@ noncomputable section
 namespace CS
 open Finset SimpleGraph
 
-private def signColour (a b : Fin 2) : Fin 2 := if a = b then 0 else 1
+def signColour (a b : Fin 2) : Fin 2 := if a = b then 0 else 1
 
 private lemma signColour_ne : ∀ a b d e : Fin 2,
     signColour a d ≠ signColour b e ↔
       (a ≠ b ∧ ¬d ≠ e) ∨ (d ≠ e ∧ ¬a ≠ b) := by decide
 
-private lemma bipartite_edit_product {n : ℕ} (c d : Fin n → Fin 2) :
+lemma bipartite_edit_product {n : ℕ} (c d : Fin n → Fin 2) :
     let change := fun v => signColour (c v) (d v)
     editDist (multi c) (multi d) = (part change 0:ℝ) * part change 1 := by
   intro change

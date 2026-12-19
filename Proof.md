@@ -72,3 +72,27 @@ $$
 For any $C>1/2$, choose $a$ with $1<(C-1/2)a$. This strictly violates the proposed larger coefficient. The argument avoids an appeal to a numerical limit.
 
 The relative loss is at most $\varepsilon=1/a^2$. If the two bipartitions differ on $j$ vertex colours, then $j(2a-j)$ pairs change adjacency. Neither identical nor fully reversed colourings can balance the unequal sides, so at least $2a-1$ edits are necessary. This implies the stated lower bound $\sqrt{\varepsilon}\,n^2/4$ for arbitrarily small positive $\varepsilon$. See [Sharp.lean](Connected/Sharp.lean), [EditsSharp.lean](Connected/EditsSharp.lean) and [SharpStability.lean](Connected/SharpStability.lean).
+
+## 6. The sharp upper bound at each small tolerance
+
+Fix $0\le\varepsilon\le10^{-4}$ and put $R=\sqrt{2\varepsilon-\varepsilon^2}/2$. If $t=0$, the distance is zero. Otherwise $1\le t\le2\varepsilon(n-1)^2$ gives $n\ge72$.
+
+**Separate the costs.** The same complete multipartite graph $H$ dominates degrees and controls deletions, by [joint_partition](Connected/Deletion.lean). Put $\delta=e(B)-e(H)$. At most $t-\delta$ edges are internal. Thus reaching $H$ costs at most $3(t-\delta)$ edits. The argument in section 4 bounds the number of vertices to move using $\delta$ in place of $t$. This distinction matters because a small change in part sizes can require many edits.
+
+**Two parts.** Let $b$ be zero for even $n$ and one for odd $n$. [TwoScore.lean](Connected/TwoScore.lean) gives $t\le n^2R^2+b/4$. For pairs, apply Cauchy–Schwarz to the sum of edge weights. For larger sets, use section 3 with centre $(1-\varepsilon)\sqrt{k}\,n/2$. This gives the quadratic expression $2\varepsilon-\varepsilon^2$. [Shifted.lean](Connected/Shifted.lean) checks that the incidence comparison is valid at this lower centre.
+
+The parts of $H$ have sizes $\lfloor n/2\rfloor-j$ and $\lceil n/2\rceil+j$. Hence $\delta=j^2+bj$. Moving $j$ vertices to balance costs $j(n-j)$ edits by [TwoEdits.lean](Connected/TwoEdits.lean). When $j\ge1$, the term $bj$ absorbs the rounding error $b/4$, so $x=j/n\le R$ and
+
+$$
+\frac{D(G,B)}{n^2}\le3(R^2-x^2)+x(1-x)\le R(1-R).
+$$
+
+The second inequality follows from $(R-x)(1-4(R+x))\ge0$. If $j=0$, then $3t\le4n^2R^2\le n^2R(1-R)$ because $t\ge1$ and $R\le1/8$.
+
+**Three or more parts.** At least $0.27n$ vertices lie outside any two parts during balancing. The gains in squared degrees and, for pairs, cubed degrees therefore control $\delta$ more strongly. [ManyMoments.lean](Connected/ManyMoments.lean) and [ManyScore.lean](Connected/ManyScore.lean) give $\delta\le(2/1.55)(1-1/r+1/60)^2\varepsilon n^2$. The edit estimate with this value gives at most $(6\varepsilon+0.64\sqrt{\varepsilon})n^2$ edits. [Profile.lean](Connected/Profile.lean) verifies that this suffices and combines the cases.
+
+## 7. Sharpness at a fixed tolerance
+
+For $n=2m$, take $k=n$, $r=2$ and $j=\lfloor nR\rfloor$. The graph $K_{m-j,m+j}$ is connected and its only contributing set is the whole vertex set. Its score ratio is $\sqrt{1-4(j/n)^2}\ge1-\varepsilon$ by [Whole.lean](Connected/Whole.lean). Every balanced colouring differs on some $q$ vertices with $j\le q\le n-j$, so at least $j(n-j)$ adjacencies change. Moving exactly $j$ vertices attains the minimum.
+
+Given $C<R(1-R)$ and a requested minimum order, [OptimalProfile.lean](Connected/OptimalProfile.lean) chooses $m$ large enough that rounding $nR$ down still gives $j(n-j)>Cn^2$. This proves sharpness at the prescribed tolerance without changing it as the graph grows. [Profile200.lean](tests/Profile200.lean) checks the finite case $m=100$, $j=1$ independently of the general upper bound.

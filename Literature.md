@@ -1,6 +1,6 @@
 # Related results and scope of the search
 
-**19 December 2026.** The search identified no earlier statement combining the same connected induced set score, every admissible set size and clique limit, the sharp uniform coefficient and the explicit edit bound. This is a limited search result. It establishes no priority for either the definition or the theorem.
+**19 December 2026.** The search identified no earlier statement combining the same connected induced set score, every admissible set size and clique limit, the sharp uniform loss coefficient and the exact edit bound at each small tolerance. The search also found no earlier proof of the exact uniform stability formula on its own. This is a limited search result. It establishes no priority for either the definition or the theorem.
 
 The comparison uses three features of the [definition](Challenge.lean). Each unordered set contributes once. Connectivity refers to the induced graph. The degrees inside the square root come from the full graph. The [paper](paper/main.pdf) proves the result independently of the earlier Sombor inequalities.
 
@@ -17,9 +17,15 @@ The comparison uses three features of the [definition](Challenge.lean). Each uno
 
 ## Which stability question?
 
-[Erdős](https://www.renyi.hu/~p_erdos/1971-27.pdf) gives a complete multipartite graph dominating the degrees. [Füredi, Theorem 1 and Corollary 2](https://arxiv.org/abs/1501.03129) bounds deletions to an $r$-partite subgraph and edits to a complete $r$-partite graph. [Juan Pablo Traverso Gianini](https://github.com/jtraverso/turan-stability) independently formalized these classical estimates in Lean. This repository implements the deletion argument directly.
+[Erdős](https://www.renyi.hu/~p_erdos/1971-27.pdf) gives a complete multipartite graph dominating the degrees. [Füredi, Theorem 2 and Corollary 3](https://doi.org/10.1016/j.jctb.2015.05.001) (Theorem 1 and Corollary 2 in the [preprint](https://arxiv.org/abs/1501.03129)) bounds deletions to an $r$-partite subgraph and edits to a complete $r$-partite graph. [Juan Pablo Traverso Gianini](https://github.com/jtraverso/turan-stability) independently formalized these classical estimates in Lean. This repository implements the deletion argument directly.
 
-[Korándi, Roberts and Scott](https://doi.org/10.19086/aic.31079) study exact deletion stability close to the extremal edge count. They also explain why moving a vertex between parts may have a much greater effect on distance to a balanced copy than on the number of edges. Here the starting quantity is the **connected-set score**. The gap transfers a score guarantee to an edge deficit, and an integer balancing argument gives the distance to a balanced copy. The example in the paper establishes sharpness of the exponent in the score tolerance. We do not claim a best edit prefactor.
+[Korándi, Roberts and Scott](https://doi.org/10.19086/aic.31079) study exact deletion stability close to the extremal edge count. A graph may already be bipartite, so that its deletion cost is zero, yet need many edits to make the two classes balanced and all cross edges present.
+
+**The closest comparison for a balanced target** is Alexander Roberts and Alex Scott, [*Stability results for graphs with a critical edge*](https://doi.org/10.1016/j.ejc.2018.07.004), *European Journal of Combinatorics* 74 (2018), 27–38. [Theorem 1.2 and the following example](https://people.maths.ox.ac.uk/scott/Papers/stability.pdf#page=2) give an $O(n\sqrt{t})$ edit bound to the balanced Turán graph for a fixed forbidden graph with a critical edge and an edge deficit $t=o(n^2)$. This includes the forbidden clique. Shifting vertices between parts realizes that order. Both the square-root dependence and the construction have precedents.
+
+**What is sharp here?** At each fixed relative score tolerance $0\le\varepsilon\le10^{-4}$, take the supremum of $D(G,T_r(n))/n^2$ over all eligible $n,r,k,G$. The [two new Lean statements](Challenge.lean) give the upper bound $R(1-R)$ and rule out every smaller coefficient, with $R=\sqrt{2\varepsilon-\varepsilon^2}/2$. Both the exact function of the tolerance and its uniformity over set sizes and clique limits matter. A bound for fixed $r$ in terms of edge counts alone leaves this question open.
+
+The examples use the classical endpoint $k=n$ and $r=2$. In a triangle-free graph, summing $d(u)+d(v)\le n$ over edges gives $\sum d(v)^2\le ne(G)$. Complete bipartite graphs attain equality. For even $n=2m$, parts $m-j,m+j$ give a score ratio of $\sqrt{1-4(j/n)^2}$ and a minimum of $j(n-j)$ edits. The substantive upper bound shows that other group sizes, odd orders and larger clique limits cannot force a greater normalized distance. This does not determine the sharp function for every fixed $k$ or the largest interval of validity.
 
 ## Nearby definitions
 
@@ -46,4 +52,4 @@ The paper also studies how the sequence of path indices determines starlike tree
 
 ## Search coverage
 
-The search covered public web results, arXiv full-text results, accessible journal papers and public Lean projects. Terms included “triplet Sombor”, “connected Sombor”, “connected k-sets”, “higher-order Sombor”, “k-tuple Sombor”, “Sombor index of hypergraphs”, “degree powers”, “clique number”, “forbidden subgraph”, “Turán” and “edit stability”. The search also compared the low-order cases and the whole-graph endpoint. Indexing gaps, other terminology and inaccessible or unpublished work limit what this search can establish.
+The search covered public web results, arXiv full-text results, accessible journal papers and public Lean projects. Terms included “triplet Sombor”, “connected Sombor”, “connected k-sets”, “higher-order Sombor”, “k-tuple Sombor”, “Sombor index of hypergraphs”, “degree powers”, “clique number”, “forbidden subgraph”, “Turán” and “edit stability”. For the sharp estimate we also examined results on exact Turán stability, balanced edit distance, degree-square sums, critical edges, unbalanced multipartite graphs and the distinction between an edge deficit and a score deficit. The search compared the low-order cases and the whole-graph endpoint. Indexing gaps, other terminology and inaccessible or unpublished work limit what this search can establish.

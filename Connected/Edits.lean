@@ -233,14 +233,9 @@ private lemma internal_bound (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
   apply le_trans _ (add_le_add_right hsum _)
   exact_mod_cast hc.trans (Nat.add_le_add_left he _)
 
-/-- A partition satisfying the deletion bound can be rebalanced. Twice the
-number of internal edges in the new partition, plus the edge deficit, is the
-exact number of edits required to make the resulting complete multipartite graph. -/
-theorem edits (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hr : 0 < r) (c : Fin n → Fin r) (hc : internal G c ≤ edges (multi c) - edges G) :
+private lemma closest_balanced (c : Fin n → Fin r) (hr : 0 < r) :
     ∃ d : Fin n → Fin r, Balanced (part d) ∧
-      2 * internal G d ≤ 2 * (edges (turanGraph n r) - edges G) +
-        (n:ℝ) * Real.sqrt (2 * (edges (turanGraph n r) - edges G) / (r:ℝ)) := by
+      ∀ a : Fin n → Fin r, Balanced (part a) → #(changes c d) ≤ #(changes c a) := by
   classical
   let S : Finset (Fin n → Fin r) := univ.filter (fun d => Balanced (part d))
   have hs : S.Nonempty :=
@@ -249,32 +244,55 @@ theorem edits (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
   have hb : Balanced (part d) := (mem_filter.mp hd).2
   have hmin' (a) (ha : Balanced (part a)) : #(changes c d) ≤ #(changes c a) :=
     hmin a (mem_filter.mpr ⟨mem_univ _, ha⟩)
+  exact ⟨d,hb,hmin'⟩
+
+/-- A nearest balanced colouring controls the squared deviations of part sizes. -/
+theorem balance_energy (c : Fin n → Fin r) (hr : 0 < r) :
+    ∃ d : Fin n → Fin r, Balanced (part d) ∧
+      ∑ i, ((part c i : ℝ) - part d i)^2 ≤ 2 * (edges (turanGraph n r) - edges (multi c)) := by
+  obtain ⟨d,hb,hmin⟩ := closest_balanced c hr
+  refine ⟨d,hb,?_⟩
+  rw [← energy_eq d hb hr]
+  exact energy_gap c d hb hmin
+
+/-- Retain the cost of class imbalance separately from the edges lost to deletion. -/
+theorem edits_partition (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hr : 0 < r) (c : Fin n → Fin r) (hc : internal G c ≤ edges (multi c) - edges G) :
+    ∃ d : Fin n → Fin r, Balanced (part d) ∧
+      2 * internal G d ≤ 2 * (edges (multi c) - edges G) +
+        (n:ℝ) * Real.sqrt (2 * (edges (turanGraph n r) - edges (multi c)) / (r:ℝ)) := by
+  obtain ⟨d,hb,hmin'⟩ := closest_balanced c hr
   refine ⟨d, hb, ?_⟩
   have hsq := count_changes c d hb hmin'
   have he := energy_eq d hb hr
   rw [he] at hsq
   have hr' : (0:ℝ) < r := by exact_mod_cast hr
-  have hep : 0 ≤ edges (turanGraph n r) - edges (multi c) := by
-    have := (sq_nonneg _).trans hsq
-    exact nonneg_of_mul_nonneg_right (nonneg_of_mul_nonneg_right this hr') (by norm_num)
-  have hc' : edges G ≤ edges (multi c) :=
-    sub_nonneg.mp ((show 0 ≤ internal G c by unfold internal; positivity).trans hc)
-  let t := edges (turanGraph n r) - edges G
-  have hsq' : (2 * (#(changes c d) : ℝ))^2 ≤ (r:ℝ) * (2 * t) := by
-    refine hsq.trans (mul_le_mul_of_nonneg_left ?_ hr'.le)
-    unfold t
-    linarith
+  let t := edges (turanGraph n r) - edges (multi c)
   have hm : 2 * (#(changes c d) : ℝ) / r ≤ Real.sqrt (2*t/r) := by
     apply Real.le_sqrt_of_sq_le
     rw [div_pow, div_le_div_iff₀ (sq_pos_of_pos hr') hr']
-    nlinarith only [mul_le_mul_of_nonneg_right hsq' hr'.le]
+    nlinarith only [mul_le_mul_of_nonneg_right hsq hr'.le]
   have hcost : 2 * ((#(changes c d) : ℝ) * ((n:ℝ)/r)) ≤
       (n:ℝ) * Real.sqrt (2*t/r) := by
     convert mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg n : (0:ℝ) ≤ n) using 1
     ring
   have hi := internal_bound G c d hb hr
-  change _ ≤ 2*t + (n:ℝ) * Real.sqrt (2*t/r)
-  have hc'' : internal G c ≤ t := by unfold t; linarith only [hc, hep]
-  linarith only [hi, hc'', hcost]
+  linarith only [hi,hc,hcost]
+
+/-- A partition satisfying the deletion bound can be rebalanced. Twice the
+number of internal edges in the new partition, plus the edge deficit, is the
+exact number of edits required to make the resulting complete multipartite graph. -/
+theorem edits (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hr : 0 < r) (c : Fin n → Fin r) (hc : internal G c ≤ edges (multi c) - edges G) :
+    ∃ d : Fin n → Fin r, Balanced (part d) ∧
+      2 * internal G d ≤ 2 * (edges (turanGraph n r) - edges G) +
+        (n:ℝ) * Real.sqrt (2 * (edges (turanGraph n r) - edges G) / (r:ℝ)) := by
+  obtain ⟨d,hb,he⟩ := edits_partition G hr c hc
+  refine ⟨d,hb,he.trans ?_⟩
+  obtain ⟨a,_,hs⟩ := balance_energy c hr
+  have hn := (sum_nonneg (s := univ) (fun i _ => sq_nonneg ((part c i : ℝ) - part a i))).trans hs
+  have hl : edges G ≤ edges (multi c) :=
+    sub_nonneg.mp ((show 0 ≤ internal G c by unfold internal; positivity).trans hc)
+  gcongr; linarith
 
 end CS

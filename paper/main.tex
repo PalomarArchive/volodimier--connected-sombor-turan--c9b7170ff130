@@ -12,7 +12,7 @@
 \definecolor{pale}{HTML}{ECF7F5}
 \hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,
  pdftitle={A sharp Turán bound for connected Sombor sums},
- pdfsubject={A uniform bound on score loss, with uniqueness and edit stability},
+ pdfsubject={Unique maximizers, a sharp score bound and exact edit stability at small relative losses},
  pdfauthor={Vova Osmuk (project lead)},
  pdfkeywords={Sombor index, Turán graph, stability}}
 \pagestyle{fancy}\fancyhf{}
@@ -27,6 +27,8 @@
 \newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{sea}#1\par}\nobreak}
 \newcommand{\panel}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\color{ink}#1\end{minipage}}\endgroup\par}
 \newcommand{\B}{T_r(n)}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\EE}{\mathcal E}
 \newcommand{\loss}{\Delta F}
 \newcommand{\diff}{\mathop{\rm dist}}
 \newcommand{\C}[2]{\binom{#1}{#2}}
@@ -41,7 +43,7 @@
 \vspace{2pt}
 {\large\sffamily\color{sea}Vova Osmuk \enspace{\normalfont\small Project lead \quad / \quad Lean 4.37.0}\par}
 \medskip
-\textbf{Abstract.} We sum the lengths of degree vectors over connected induced $k$-sets. For every $k$, the same Tur\'an graph uniquely maximizes the sum under a clique restriction. We prove a sharp uniform bound on the loss per unit of edge deficit and an edit bound of optimal square-root order.
+\textbf{Abstract.} We sum the lengths of degree vectors over connected induced $k$-sets. For every $k$, the same Tur\'an graph uniquely maximizes the sum under a clique restriction. We prove a sharp uniform bound on the loss per unit of edge deficit and the exact worst-case edit distance divided by $n^2$ for relative losses up to $10^{-4}$.
 
 \smallskip
 \begin{minipage}[c]{.35\linewidth}
@@ -82,9 +84,9 @@ Equality of scores holds exactly when $G\cong B$. The factor $1/2$ is best possi
 At $k=3$ this gives a loss of at least $\sqrt3\,n(n-2)t/12$. The earlier triplet bound~[1] is $\sqrt3\,n(n-2)/48$ for every other shape. The guarantee improves by a factor of $4t$ when $G\not\cong B$. A deficit of one edge can still require many edits.
 
 \sub{Why the edge count alone is insufficient}
-A vertex of high degree can raise many summands at once. We control both the squared degrees and how often a vertex appears in a connected set. On page 5 we recover the structure of the graph from a near-maximal score.
+A vertex of high degree can raise many summands at once. We control both the squared degrees and how often a vertex appears in a connected set. Page 5 bounds edits for any relative loss. Pages 6--9 give the sharp bound for small losses.
 \vfill
-{\small\color{muted}OpenAI ChatGPT and Codex generated the argument, formalization and exposition under the project lead's direction. Page 6 links the proofs and discusses earlier results.}
+{\small\color{muted}OpenAI ChatGPT and Codex generated the argument, formalization and exposition under the project lead's direction. Page 7 maps the proofs to Lean. Page 10 compares earlier results.}
 \newpage
 \bm{Two graph estimates}{graph}
 \hd{Two graph estimates}
@@ -228,7 +230,7 @@ Given any $\eta>0$, take $m\ge2$ large enough that $\varepsilon=1/m^2<\eta$. In 
  \diff(G,B)\ge 2m-1\ge m=\tfrac14\sqrt{\varepsilon}\,n^2,
  \qquad\text{since }j(2m-j)\ge 2m-1.
 \]
-No larger exponent of $\varepsilon$ works uniformly, even at $r=k=2$. This proves sharpness of the exponent alone.
+No larger exponent of $\varepsilon$ works uniformly, even at $r=k=2$. We next determine the full uniform bound for small $\varepsilon$.
 
 \sub{An example on six vertices}
 For $k=r=3$, the two challengers below tie on edges and differ on triples.
@@ -245,14 +247,86 @@ Parts $2,2,2$ with one edge removed & 11 & $116.2122$ \\
 \par\endgroup
 Exhaustion of the six-vertex case gives the $1,2,3$ construction as the unique runner-up up to isomorphism. The true gap here is about $14.7204$, above the bound $2\sqrt3$.
 \newpage
-\bm{Related work and formal verification}{sources}
-\hd{Related work and formal verification}
-\setlength{\parskip}{4pt}
-\textbf{Special cases.} Wali and Guji~[4, Thm.~3] state the ordinary Sombor extremum at fixed clique number. Gerbner~[5, Thm.~1.5 and Lemma~1.6] treats monotone sums over edges in triangle-free graphs, with stability towards a complete bipartite graph. When $k=n$ and $G$ is connected, $F_n(G)^2=Z_G$, the squared-degree case of Caro and Yuster~[6, p.~4].
+\setlength{\parskip}{5pt}
+\bm{The exact stability bound}{outline}
+\hd{The exact edit bound at small losses}
+If a graph scores nearly as well as the winner, how many edges could we have to change to turn it into the winner? We give an exact answer for small relative losses, uniform over the graph size, the clique restriction and the size of the sets being scored.
 
-For triples~[7], the triangle-free problem of Ding, Zuo and Jahanbani~[8, Conj.~2] has Lean proofs by Zhou~[9] and Lewis~[10]. Our earlier project~[1] treats all clique limits for triples. The present bound applies to every set size and controls the edge deficit. F\"uredi~[3] gives the deletion estimate from that deficit. Kor\'andi, Roberts and Scott~[11] study exact deletion stability and discuss the effect of unbalanced parts on distance to $B$.
+\sub{One edge short, 199 edits away}
+Start with two groups of 99 and 101 vertices. Join every pair across groups and no pair within a group. The balanced graph has $100^2$ edges, just one more than $99\cdot101$. To balance the two groups, choose a vertex in the larger group and move it across.
 
-\textbf{Paths and connected sets.} Basavanagoud and Veerapur~[12, Eq.~(1.7)] and You and Deng~[14, p.~580, Eq.~(4)] sum the same degree norm over paths of length $k-1$. At $k=3$ each triangle supports three such paths but contributes once to $F_3$. Thus the second-order path index equals $F_3$ on triangle-free graphs. On trees, You and Deng give both extrema [14, Thm.~3] and the minimum at fixed maximum degree [14, Cor.~3]. At $k=4$ the two sums differ even on the star $K_{1,3}$, which has no spanning path. Hypergraph sums~[13] use incidence degrees. See the \href{\repo/blob/main/Literature.md}{literature notes}. We make no priority claim.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\filldraw[rounded corners=5pt,fill=pale,draw=sea!45] (0,0) rectangle (4.3,1.58);
+\filldraw[rounded corners=5pt,fill=rust!6,draw=rust!50] (10,0) rectangle (14.3,1.58);
+\node[font=\sffamily\bfseries\large,text=sea] at (2.15,1.05) {99 vertices};
+\node[font=\sffamily\small,text=ink] at (2.15,.48) {new group};
+\node[font=\sffamily\bfseries\large,text=rust] at (12.15,1.05) {100 vertices};
+\node[font=\sffamily\small,text=ink] at (12.15,.48) {left in old group};
+\filldraw[ink] (7.15,.79) circle (.15);
+\draw[sea,thick,dashed] (4.3,.79)--(6.96,.79);
+\draw[rust,thick] (7.34,.79)--(10,.79);
+\node[text=sea,font=\sffamily\small\bfseries] at (5.61,1.17) {delete 99};
+\node[text=rust,font=\sffamily\small\bfseries] at (8.68,1.17) {add 100};
+\node[text=ink,font=\sffamily\small] at (7.15,.18) {moved vertex};
+\end{tikzpicture}
+\end{center}
+For $k=200$ the score is about $99.995\%$ of the maximum. The exact fractional loss is $\eps=1-\sqrt{0.9999}$. Compare the two upper bounds at that loss.
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lcr}
+\toprule
+\textbf{Guarantee for two groups}&\textbf{Formula}&\textbf{Whole edits}\\
+\midrule
+Relative bound on page 5 & $n^2(6\eps+\sqrt{2\eps})$ & 412\\
+Sharp uniform bound & $n^2R(1-R)$ & 199\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Even the best relabelling needs all 199 edits. The example below explains why.
+
+\sub{Exact stability theorem}
+Keep the assumptions on page 1, including $n\ge3$, $2\le r,k\le n$ and the exclusion of $K_{r+1}$. Recall that $\diff$ counts edits to the nearest copy of $B$.
+
+\panel{If $0\le\eps\le10^{-4}$ and $F_k(G)\ge(1-\eps)F_k(B)$, then
+\[
+  \frac{\diff(G,B)}{n^2}\le R(1-R),\qquad R=\frac{\sqrt{2\eps-\eps^2}}{2}.
+\]
+For each such $\eps$ the right side is the supremum over all admissible $n,r,k,G$. Its leading term is $\sqrt{\eps/2}$. The cutoff is a sufficient range for the proof.}
+
+\sub{Why the bound is sharp}
+Take $n=2m$, $r=2$, $k=n$ and $G=K_{m-j,m+j}$ with $0\le j<m$. Only the full vertex set contributes. Its squared weight is $n(m^2-j^2)$, so the score ratio is $\sqrt{1-4(j/n)^2}$. Two bipartitions disagreeing on $q$ vertex colours differ on exactly $q(n-q)$ edges. Balance requires $j\le q\le n-j$, and $q=j$ works. Thus $\diff=j(n-j)$. Take $j=\lfloor nR\rfloor$ and let even $n$ grow. The scores qualify and the normalized distances tend to $R(1-R)$.
+
+\vfill
+{\small\color{muted}The examples have $r=2$ and $k=n$. Fixing the set size or requiring at least three parts may give a smaller bound. We leave the largest possible cutoff undetermined.}
+\newpage
+\bm{The two sources of the edit cost}{profileproof}
+\hd{Keep the two sources of the edit cost separate}
+Write $t=e_B-e_G$. If $t=0$, the equality case finishes the proof. Otherwise $1\le t\le2\eps(n-1)^2$. From $0<\eps\le10^{-4}$ it follows that $n\ge72$.
+
+\sub{The cost of unequal parts}
+Use the partition $H$ from page 2 and put $\delta=e_B-e_H$. Then $0\le\delta\le t$. At most $t-\delta$ edges of $G$ are internal. Clearing these edges and completing the cross edges changes at most $3(t-\delta)$ pairs. The argument on page 5, before replacing $\delta$ by $t$, gives
+\[
+  \diff(G,B)\le3t-2\delta+n\sqrt{2\delta/r}. \tag{4}
+\]
+On page 8 we balance two parts exactly. For three or more parts we bound $\delta$ from the score before using (4).
+
+\sub{Score comparison at a variable centre}
+Use $N,A,Q_X,m_X$ as on page 3. To show how the choice of centre matters, write
+\[
+ \Phi_X(s)=Q_X+s^2m_X,\qquad
+ \EE_X(s)=\sum_{S\in\mathcal C_k(X)}(w_X(S)-s)^2=\Phi_X(s)-2sF_k(X).
+\]
+Thus $2s\loss\ge\Phi_B(s)-\Phi_G(s)-\EE_B(s)$. For $k\ge3$, $s=\sqrt k\,z$ and $z\ge n/2$, the incidence comparison (3) and its correction give
+\[
+ \Phi_B(s)-\Phi_G(s)\ge A(Z_B-Z_G). \tag{5}
+\]
+Page 8 checks the two sign conditions needed to decrease the centre slightly.
+
+For $k=2$, $Q_X=\sum_v d_X(v)^3$ and $m_X=e_X$. In a balancing step on sizes $x\ge y+2$, put $u=x-y-1$ and $h=n-x-y$. The gains on pages 2 and 4 in $e,Z,Q$ respectively are
+\[
+ u,\qquad u(n+3h),\qquad u\big[u^2+1+3h(n+h)\big].
+\]
+In particular $Q_G\le Q_H\le Q_B$ for pairs. The gains in $e$ and $Z$ hold for every $k$.
 
 \sub{From the paper to Lean}
 In the \href{\repo}{repository}, \texttt{Challenge.lean} states the results and \texttt{Solution.lean} proves them. The edit bounds use a common labelled vertex set. Sharpness follows from explicit finite examples.
@@ -267,15 +341,118 @@ Maximum and equality case & \texttt{CS.maximum} & 1--4\\
 Best universal coefficient & \texttt{CS.optimal\_constant} & 4\\
 Deletions and edits & \texttt{CS.stability} & 5\\
 Necessity of square-root order & \texttt{CS.optimal\_stability\_order} & 5\\
+Sharp bound at each small tolerance & \texttt{CS.exact\_stability} & 6--9\\
+Sharpness at that same tolerance & \texttt{CS.exact\_stability\_sharp} & 6\\
 \bottomrule
 \end{tabular*}\par\endgroup
-{\small All six statements passed local Comparator checks. Separate Lean tests cover the edge and triplet formulas and the 100-vertex example. The six-vertex ranking is a finite computation.}
+{\small The eight statements passed local Comparator checks. Separate Lean tests check the edge and triplet formulas and the 100- and 200-vertex examples. The six-vertex ranking is a finite computation.}
+\newpage
+\bm{Two parts}{two}
+\hd{Two parts give the sharp bound}
+Let $r=2$, $s_0=\sqrt{k}\,n/2$ and $s=(1-\eps)s_0$. We first show
+\[
+ t\le n^2R^2+\rho,\qquad
+ \rho=0\text{ for even }n,\quad \rho=1/4\text{ for odd }n. \tag{6}
+\]
+\textbf{Pairs.} All edges in $B$ have the same weight. By Cauchy--Schwarz,
+$(1-\eps)^2e_B Q_B\le F_2(G)^2\le e_GQ_G\le e_GQ_B$.
+Hence $t\le(2\eps-\eps^2)e_B\le n^2R^2$.
+
+\textbf{Larger sets.} In a triangle-free graph, adjacent vertices have degree sum at most $n$. Summing over the edges gives $Z_G\le ne_G$ with equality for $B$. Applying (5) at the reduced centre, justified below, and using the score hypothesis yields
+\[
+ \begin{aligned}
+ kNt &\le \Phi_B(s)-\Phi_G(s)\le\Phi_B(s)-2s(1-\eps)F_k(B)\\
+     &=(1-\eps)^2\EE_B(s_0)+(2\eps-\eps^2)Q_B.
+ \end{aligned}
+\]
+The identity in the last line is the reason for scaling the centre. We have $Q_B\le A Z_B\le kNn^2/4$. Each degree differs from $n/2$ by at most $\sqrt{\rho}$, so the reverse triangle inequality gives $\EE_B(s_0)\le kN\rho$. This proves (6).
+
+\sub{Why the smaller centre works in (5)}
+Write $L=s^2/k$. Relative to $n^2/4$, $L$ drops by at most $n^2/20000$. We check both sign tests in the proof of (5) on page 3. The incidence correction is $b(d)=(d^2+L)\binom{n-1-d}{k-1}$. Its difference $b(d-1)-b(d)$ is at least
+\[
+ \left[(d-1)^2+L-d(n-d)\right]\binom{n-1-d}{k-2}.
+\]
+The bracket is at least $1+L-(n+2)^2/8>0$ for $n\ge72$.
+
+The second difference of $f(a)=\binom ak((n-a)^2+L)$ vanishes at $a<k-2$. Otherwise put $p=n-a-2$, $v=a-k+2$ for $k-2\le a\le n-2$. Dividing the second difference by $\binom a{k-2}$ gives
+\[
+ p^2+L-\frac{(4p+2)v}{k-1}+\frac{2v(v-1)}{k(k-1)}.
+\]
+At $L=n^2/4$ this is at least $\tfrac54(p-\lambda v)^2+v^2/9+k^2/4$ with $\lambda=3/5$ for $k=3$ and $\lambda=1/3$ otherwise. Expand $n=p+v+k$ and, for $k\ge4$, drop the last nonnegative term and use $k-1\ge3$. The lower bound exceeds $n^2/100$ by $n^2\le3[(p-\lambda v)^2+(1+\lambda)^2v^2+k^2]$. It survives the drop in $L$, so both sign tests hold.
+
+\sub{Convert imbalance to edits}
+The parts of $H$ have sizes $\lfloor n/2\rfloor-j$ and $\lceil n/2\rceil+j$. Hence $\delta=j^2$ for even $n$ and $\delta=j^2+j$ for odd $n$. If $j=0$ then $H$ is balanced. By (6), $n^2R^2\ge t-1/4\ge3t/4$, so $\diff(G,B)\le3t\le4n^2R^2\le n^2R(1-R)$.
+
+For $j\ge1$ the extra $j$ in the odd case absorbs the rounding error. Thus $t-\delta\le n^2R^2-j^2$. With $x=j/n\le R$ we can first reach $H$ and then move $j$ vertices. This gives
+\[
+ \frac{\diff(G,B)}{n^2}\le3(R^2-x^2)+x(1-x)\le R(1-R),
+\]
+since the difference is $(R-x)(1-4(R+x))\ge0$ for $R<1/8$.
+\newpage
+\bm{At least three parts}{many}
+\hd{Why three or more parts require fewer edits}
+For $r\ge3$ we show that $\diff(G,B)/n^2\le0.70\sqrt{\eps}$. The other parts contain many vertices. The terms involving $h$ in the balancing identities on page 7 therefore give a stronger score comparison.
+
+\sub{How many vertices lie outside the two parts?}
+Set $\alpha=1-1/r$ and $c=\alpha+1/60$. Each degree of $B$ is at most $cn$ because $n\ge72$. Let $z$ be the midpoint of the extreme degrees in $B$. Then $0.65n\le z\le cn$ and every degree of $B$ differs from $z$ by at most $1/2$. Use $s=\sqrt k\,z$.
+
+In $H$ the sum of any two part sizes is at most $2n/r+2+2\sqrt\delta$ by the squared-deviation bound on page 5 and Cauchy--Schwarz. Moving a vertex from a larger to a smaller part whose size differs by at least two cannot increase the sum of the two largest sizes. Hence throughout balancing, the number $h$ outside the two parts satisfies
+\[
+ h\ge n-2n/r-2-2\sqrt{t}\ge0.27n,
+\]
+using $2/n\le2/72$ and $t\le2\eps n^2$. Thus the gains on page 7 and degree domination imply
+\[
+ Z_B-Z_G\ge1.81n\delta,\qquad
+ Q_B-Q_G\ge 3(0.27)(1.27)n^2\delta\quad(k=2).
+\]
+
+\sub{Bound the part imbalance directly}
+We claim $\delta\le(2/1.55)c^2\eps n^2$. We may take $\delta\ge1$ since otherwise $\delta=0$. Write $\Delta=F_k(B)-F_k(G)$. Each squared error in $B$ is at most $k/4$.
+For $k\ge3$, (5) gives
+\[
+ 1.55kN\delta\le kN(1.81\delta-1/4)
+ \le 2s\Delta\le 2kNc^2n^2\eps,
+\]
+where the final step uses $F_k(B)\le\sqrt{k}\,cnN$.
+For $k=2$, $\Phi_B-\Phi_G=Q_B-Q_G+2z^2t$, and $\EE_B\le e_B/2\le n^2/4$. Thus
+\[
+ \begin{aligned}
+  2s\Delta&\ge\big[3(0.27)(1.27)+2(0.65)^2-1/4\big]n^2\delta
+  \ge 1.55n^2\delta,\\
+  2s\Delta&\le4c^2n^2e_B\eps\le2c^2n^4\eps .
+ \end{aligned}
+\]
+Both cases prove the claim.
+
+\sub{Finish the comparison}
+Insert the claim into (4). The function $(1-1/r+1/60)/\sqrt r$ decreases for $r\ge3$. At $r=3$ the square-root coefficient below is less than $0.634$. Hence
+\[
+ \frac{\diff(G,B)}{n^2}
+ \le 6\eps+\frac{2c}{\sqrt{1.55r}}\sqrt{\eps}
+ \le0.70\sqrt\eps .
+\]
+Finally $R(1-R)/\sqrt\eps=\sqrt{2-\eps}/2-\sqrt\eps(2-\eps)/4>0.702$ for $0<\eps\le10^{-4}$. This proves the claimed upper bound. Page 6 gives matching examples. \hfill$\square$
+
+
+\sub{Which part of the argument is sharp?}
+At $k=n$ a connected graph contributes a single norm. For $r=2$ the inequality $Z_G\le ne_G$ then converts the score condition directly into the quadratic deficit on page 8. The complete bipartite examples attain this degree bound. The incidence argument shows that no intermediate $k$ forces a larger uniform edit bound. For $r\ge3$ the strict margin above permits a coarser estimate.
+\newpage
+\bm{Related work and references}{sources}
+\hd{Related work and references}
+\setlength{\parskip}{4pt}
+\textbf{Special cases.} Wali and Guji~[4, Thm.~3] state the ordinary Sombor extremum at fixed clique number. Gerbner~[5, Thm.~1.5 and Lemma~1.6] treats monotone sums over edges in triangle-free graphs, with stability towards a complete bipartite graph. When $k=n$ and $G$ is connected, $F_n(G)^2=Z_G$, the squared-degree case of Caro and Yuster~[6, p.~4].
+
+For triples~[7], the triangle-free problem of Ding, Zuo and Jahanbani~[8, Conj.~2] has Lean proofs by Zhou~[9] and Lewis~[10]. Our earlier project~[1] treats all clique limits for triples. The present bound applies to every set size and controls the edge deficit. F\"uredi~[3] gives the deletion estimate from that deficit. Kor\'andi, Roberts and Scott~[11] study exact deletion stability and discuss the effect of unbalanced parts on distance to $B$.
+
+Roberts and Scott~[15, Thm.~1.2] prove an $O(n\sqrt t)$ bound on edits to a balanced Tur\'an graph for fixed edge-critical forbidden graphs when $t=o(n^2)$. They also show that moving vertices between parts realizes this order. Our tolerance is measured in $F_k$. We determine the supremum of $\diff/n^2$ at each fixed small tolerance, uniformly over $n,r,k$. The extremal example uses $k=n$.
+
+\textbf{Paths and connected sets.} Basavanagoud and Veerapur~[12, Eq.~(1.7)] and You and Deng~[14, p.~580, Eq.~(4)] sum the same degree norm over paths of length $k-1$. At $k=3$ each triangle supports three such paths but contributes once to $F_3$. Thus the second-order path index equals $F_3$ on triangle-free graphs. On trees, You and Deng give both extrema [14, Thm.~3] and the minimum at fixed maximum degree [14, Cor.~3]. At $k=4$ the two sums differ even on the star $K_{1,3}$, which has no spanning path. Hypergraph sums~[13] use incidence degrees. See the \href{\repo/blob/main/Literature.md}{literature notes}. We make no priority claim.
 
 \sub{References}
 \begingroup\footnotesize\setlength{\parskip}{2.4pt}
 \refitem{1}V.~Osmuk, project lead. \href{https://github.com/volodimier/triplet-sombor-turan/tree/4e2a401f8184e5b5beb3772da118f5c361df3f7b}{A quantitative Tur\'an theorem for the triplet Sombor index}. \href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000225&version=1}{Palomar 000225, v1} (2026).
 \refitem{2}P.~Erd\H{o}s. \href{https://www.renyi.hu/~p_erdos/1971-27.pdf}{Tur\'an P\'al gr\'af t\'etel\'er\H{o}l}. \emph{Mat. Lapok} 21 (1970), 249--251.
-\refitem{3}Z.~F\"uredi. \href{https://doi.org/10.1016/j.jctb.2015.05.001}{A proof of the stability of extremal graphs, Simonovits' stability from Szemer\'edi's regularity}. \emph{J. Combin. Theory Ser.~B} 115 (2015), 66--71, Theorem 1.
+\refitem{3}Z.~F\"uredi. \href{https://doi.org/10.1016/j.jctb.2015.05.001}{A proof of the stability of extremal graphs, Simonovits' stability from Szemer\'edi's regularity}. \emph{J. Combin. Theory Ser.~B} 115 (2015), 66--71, Theorem~2 and Corollary~3.
 \refitem{4}M.~Wali and R.~Guji. \href{https://doi.org/10.3390/axioms13010066}{Extremal Sombor index of graphs with cut edges and clique number}. \emph{Axioms} 13 (2024), 66.
 \refitem{5}D.~Gerbner. \href{https://doi.org/10.1016/j.dam.2024.10.008}{On extremal values of some degree-based topological indices with a forbidden or a prescribed subgraph}. \emph{Discrete Appl. Math.} 360 (2025), 459--466.
 \refitem{6}Y.~Caro and R.~Yuster. \href{https://doi.org/10.37236/1525}{A Tur\'an type problem concerning the powers of the degrees of a graph}. \emph{Electron. J. Combin.} 7 (2000), R47.
@@ -287,5 +464,8 @@ Necessity of square-root order & \texttt{CS.optimal\_stability\_order} & 5\\
 \refitem{12}B.~Basavanagoud and G.~Veerapur. \href{https://doi.org/10.22342/jims.29.2.1122.135-149}{Chemical applicability of second order Sombor index}. \emph{J. Indones. Math. Soc.} 29 (2023), 135--149.
 \refitem{13}S.~S. Shetty and K.~A. Bhat. \href{https://doi.org/10.46793/match.91-1.235S}{Sombor index of hypergraphs}. \emph{MATCH} 91 (2024), 235--254.
 \refitem{14}M.~You and H.~Deng. \href{https://doi.org/10.22049/cco.2023.28658.1654}{On higher-order Sombor index}. \emph{Commun. Combin. Optim.} 9 (2024), 579--594.
+\refitem{15}A.~Roberts and A.~Scott. \href{https://doi.org/10.1016/j.ejc.2018.07.004}{Stability results for graphs with a critical edge}. \emph{European J. Combin.} 74 (2018), 27--38.
 \par\endgroup
+\sub{Acknowledgement}
+An AI review by Claude of the initial version examined bipartite graphs with a fixed fractional imbalance. This prompted the question on page 6. The review preceded the proof of the exact bound.
 \end{document}

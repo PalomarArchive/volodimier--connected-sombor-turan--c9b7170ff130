@@ -90,4 +90,25 @@ theorem optimal_stability_order (δ : ℝ) (hδ : 0 < δ) :
         Nonempty (H ≃g turanGraph n 2) → Real.sqrt ε * (n:ℝ)^2 / 4 ≤ editDist G H :=
   sharp_stability δ hδ
 
+/-- With relative score loss at most ε ≤ 1/10000, a balanced copy differs
+on at most R(1−R)n² pairs, where R = √(2ε−ε²)/2. -/
+theorem exact_stability {n r k : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    {ε : ℝ} (hn : 3 ≤ n) (hr : 2 ≤ r) (hrn : r ≤ n) (hk : 2 ≤ k) (hkn : k ≤ n)
+    (hf : G.CliqueFree (r+1)) (he : 0 ≤ ε) (hes : ε ≤ 1/10000)
+    (hnear : (1-ε)*score (turanGraph n r) k ≤ score G k) :
+    let R := Real.sqrt (2*ε-ε^2)/2
+    ∃ T : SimpleGraph (Fin n), ∃ _ : DecidableRel T.Adj,
+      Nonempty (T ≃g turanGraph n r) ∧ editDist G T ≤ R*(1-R)*(n:ℝ)^2 :=
+  profile_upper G hn hr hrn hk hkn hf he hes hnear
+
+/-- At each fixed tolerance, every smaller normalized bound fails at
+arbitrarily large orders, already with two parts and with k = n. -/
+theorem exact_stability_sharp (ε C : ℝ) (he : 0 ≤ ε) (hes : ε ≤ 1/10000)
+    (hC : C < (Real.sqrt (2*ε-ε^2)/2)*(1-Real.sqrt (2*ε-ε^2)/2)) (M : ℕ) :
+    ∃ (n : ℕ) (G : SimpleGraph (Fin n)) (_ : DecidableRel G.Adj), M ≤ n ∧ 3 ≤ n ∧
+      G.CliqueFree 3 ∧ (1-ε)*score (turanGraph n 2) n ≤ score G n ∧
+      ∀ (T : SimpleGraph (Fin n)) [DecidableRel T.Adj],
+        Nonempty (T ≃g turanGraph n 2) → C*(n:ℝ)^2 < editDist G T :=
+  optimal_profile ε C he hes hC M
+
 end CS

@@ -3,7 +3,7 @@ module
 public import Connected.Clone
 public import Connected.PartMoment
 public import Connected.Nonneg
-public import Connected.Correction
+public import Connected.Shifted
 public import Connected.Edge
 public import Connected.Uniqueness
 
@@ -27,7 +27,7 @@ theorem Z_gap (hr : 0 < r) (hG : G.CliqueFree (r+1)) (C : ℝ)
   obtain ⟨c,hc'⟩ := clone_bound G hr hG C
   linarith only [hc'.trans (multi_Z_bound c hr C hc)]
 
-private lemma choose_mul (hn : 3 ≤ n) (hk : 3 ≤ k) :
+lemma choose_mul (hn : 3 ≤ n) (hk : 3 ≤ k) :
     N (n-1) (k-1) * (n:ℝ) = (k:ℝ) * N n k := by
   have h := Nat.add_one_mul_choose_eq (n-1) (k-1)
   rw [Nat.sub_add_cancel (by omega : 1 ≤ n), Nat.sub_add_cancel (by omega : 1 ≤ k)] at h
@@ -35,20 +35,11 @@ private lemma choose_mul (hn : 3 ≤ n) (hk : 3 ≤ k) :
   unfold N
   exact_mod_cast h
 
-private theorem phi_gap (hr : 0 < r) (hk : 3 ≤ k) (hG : G.CliqueFree (r+1))
+theorem phi_gap (hr : 0 < r) (hk : 3 ≤ k) (hG : G.CliqueFree (r+1))
     (L : ℝ) (hL : (n:ℝ)^2/4 ≤ L) :
     N (n-1) (k-1) * (Z (turanGraph n r) - Z G) ≤
       Q (turanGraph n r) k + (k:ℝ)*L*m (turanGraph n r) k - (Q G k + (k:ℝ)*L*m G k) := by
-  obtain ⟨c,hc⟩ := dominate G hr hG
-  have hl : 0 ≤ L := le_trans (by positivity) hL
-  have hkg : 2 ≤ k := by omega
-  have h₁ := cap_le G hkg hl
-  have h₂ := cap_multi_eq (colors n r hr) hkg hl
-  have h₃ := correction G hk L (by simpa only [Fintype.card_fin] using hL)
-    c hc _ (colors_balanced n r hr)
-  simp only [Fintype.card_fin] at h₁ h₂ h₃
-  simp only [← turan_colors n r hr]
-  linarith only [h₁,h₂,h₃]
+  exact shifted_phi G hr hk hG L (by linarith only [hL, sq_nonneg (n:ℝ)])
 
 private theorem recover (hn : 3 ≤ n) (hk : 3 ≤ k)
     (z : ℝ) (hz : 1/2 ≤ z)
